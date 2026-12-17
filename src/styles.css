@@ -1839,3 +1839,122 @@ details > summary {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---- T07 로그인 · 가입 · 내 계정 ---- */
+.auth-wait {
+  padding: 40px;
+  text-align: center;
+}
+.auth-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--bg);
+}
+.auth-card {
+  width: min(400px, 100%);
+  gap: 14px;
+}
+.auth-title {
+  margin: 4px 0 6px;
+  font-size: 26px;
+  color: var(--ink);
+}
+.auth-sub {
+  margin: 0;
+  font-size: 13px;
+}
+.auth-tabs {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft);
+}
+.auth-tabs button {
+  flex: 1;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-tabs button[aria-selected='true'] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(15, 21, 48, 0.18);
+}
+.auth-card .field {
+  flex: none;
+}
+.auth-card .btn-primary {
+  margin-top: 4px;
+}
+.auth-msg,
+.auth-ok {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.auth-msg {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+}
+.auth-ok {
+  color: var(--ink);
+  background: var(--soft);
+}
+.user-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.user-btn {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-btn.on {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.account-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.account-block .h4 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.account-block p {
+  margin: 0;
+}
+.danger-zone {
+  color: var(--ink);
+}
+.danger-zone strong {
+  color: var(--warn);
+}
+@media (max-width: 640px) {
+  .user-box .user-btn:first-child {
+    max-width: 130px;
+  }
+}

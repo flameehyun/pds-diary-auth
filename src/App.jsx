@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { configured } from './lib/supabase.js';
+import { configured, supabase } from './lib/supabase.js';
 import * as api from './lib/api.js';
 import { dowOf, todayKST } from './lib/date.js';
 import SeoulClock from './components/SeoulClock.jsx';
@@ -10,6 +10,8 @@ import DayPage from './components/DayPage.jsx';
 import PlanBook from './components/PlanBook.jsx';
 import ExportPanel from './components/ExportPanel.jsx';
 import History from './components/History.jsx';
+import AuthScreen from './components/AuthScreen.jsx';
+import AccountPanel from './components/AccountPanel.jsx';
 
 const EMPTY = {
   tasks: [],
@@ -38,7 +40,62 @@ const NAV = [
 const initialTheme = () =>
   localStorage.getItem(THEME_KEY) ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
 
+// 화면 주소: #/day · #/book · #/history · #/account 는 로그인한 사람만, #/login · #/signup 은 누구나.
+const DATA_VIEWS = ['day', 'book', 'history', 'account'];
+const readRoute = () => (window.location.hash.replace(/^#\/?/, '') || 'login').split('?')[0];
+
+function useHashRoute() {
+  const [route, setRoute] = useState(readRoute);
+  useEffect(() => {
+    const on = () => setRoute(readRoute());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  const go = useCallback((r) => {
+    if (readRoute() !== r) window.location.hash = '#/' + r;
+  }, []);
+  return [route, go];
+}
+
+// 로그인 문지기: 세션이 없으면 어떤 주소로 와도 로그인 화면, 있으면 다이어리.
 export default function App() {
+  const [session, setSession] = useState(undefined); // undefined = 확인 중
+  const [route, go] = useHashRoute();
+
+  useEffect(() => {
+    if (!configured) {
+      setSession(null);
+      return undefined;
+    }
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!session) document.documentElement.dataset.theme = initialTheme();
+  }, [session]);
+
+  // 로그인 상태에서 로그인·가입 주소로 오면 오늘 페이지로, 모르는 주소도 오늘 페이지로.
+  useEffect(() => {
+    if (session && !DATA_VIEWS.includes(route)) go('day');
+  }, [session, route, go]);
+
+  if (session === undefined) return <p className="muted auth-wait">확인 중…</p>;
+  if (!session) {
+    return (
+      <AuthScreen
+        mode={route === 'signup' ? 'signup' : 'login'}
+        setMode={(m) => go(m)}
+        wanted={DATA_VIEWS.includes(route)}
+      />
+    );
+  }
+  const view = DATA_VIEWS.includes(route) ? route : 'day';
+  return <Diary key={session.user.id} user={session.user} view={view} setView={go} />;
+}
+
+function Diary({ user, view, setView }) {
   const [plans, setPlans] = useState([]);
   const [planId, setPlanId] = useState(() => localStorage.getItem(PLAN_KEY) ?? '');
   const [data, setData] = useState(EMPTY);
@@ -46,7 +103,6 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
-  const [view, setView] = useState('day');
   const [theme, setTheme] = useState(initialTheme);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -166,6 +222,12 @@ export default function App() {
       ? { '--main': mood.glow, '--on-main': '#0f1530', '--tint': '#222c56', '--glow': 'transparent' }
       : { '--main': mood.main, '--tint': mood.tint, '--glow': mood.glow };
 
+  const logout = async () => {
+    localStorage.removeItem(PLAN_KEY);
+    await api.signOut();
+    setView('login');
+  };
+
   const openBook = (focus) => {
     setBookFocus(focus ?? null);
     setView('book');
@@ -187,6 +249,18 @@ export default function App() {
             </span>
           </div>
           <div className="top-tools">
+            <div className="user-box">
+              <button
+                className={view === 'account' ? 'user-btn on' : 'user-btn'}
+                onClick={() => setView('account')}
+                title="내 계정"
+              >
+                {user.email}
+              </button>
+              <button className="user-btn" onClick={logout}>
+                로그아웃
+              </button>
+            </div>
             <div className="theme-switch" role="group" aria-label="화면 밝기">
               {[
                 ['day', 'Light'],
@@ -222,8 +296,10 @@ export default function App() {
 
       <div className="wrap">
         <p className="notice" role="note">
-          지금은 로그인이 없어 링크를 아는 사람은 누구나 볼 수 있습니다. 남이 봐도 괜찮은 내용만 넣으세요.
+          {user.email} 계정으로 로그인했어요. 이 계정의 기록만 보이고, 다른 계정의 기록은 서버가 내주지 않아요.
         </p>
+
+        {view === 'account' && <AccountPanel user={user} notify={notify} onBack={() => setView('day')} />}
 
         {!configured && (
           <div className="card error">

@@ -1,5 +1,46 @@
 import { supabase } from './supabase.js';
 
+// 로그인 · 가입 · 로그아웃 (Supabase Auth) ---------------------------------
+// 비밀번호는 Supabase Auth 서버로만 보내고, 브라우저 어디에도 저장하지 않습니다.
+// 로그인 실패는 이유(없는 이메일 / 틀린 비밀번호)와 관계없이 같은 문구로 보여 줍니다.
+export const LOGIN_FAIL = '이메일 또는 비밀번호가 맞지 않아요.';
+
+export async function signUp(email, password) {
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  if (error) {
+    if (error.code === 'user_already_exists' || /already registered/i.test(error.message))
+      throw new Error('이미 가입된 이메일이에요. 로그인해 주세요.');
+    if (error.code === 'weak_password') throw new Error('비밀번호가 너무 약해요. 8자 이상으로 정해 주세요.');
+    throw new Error(error.message);
+  }
+  // 메일 확인을 켜 둔 프로젝트에서는 이미 있는 이메일도 성공처럼 돌아오며 identities가 비어 있습니다.
+  if (data.user && data.user.identities?.length === 0) throw new Error('이미 가입된 이메일이에요. 로그인해 주세요.');
+  return data;
+}
+
+export async function signIn(email, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(LOGIN_FAIL);
+  return data;
+}
+
+// scope 'global': 이 계정의 모든 세션을 서버에서 지웁니다(리프레시 토큰 폐기 + auth.sessions 삭제).
+export const signOut = () => supabase.auth.signOut({ scope: 'global' });
+
+// 비밀번호를 바꾸면 다른 기기의 세션을 모두 끊습니다. 지금 세션만 남습니다.
+export async function changePassword(password) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw new Error(error.code === 'same_password' ? '지금 비밀번호와 달라야 해요.' : error.message);
+  const out = await supabase.auth.signOut({ scope: 'others' });
+  if (out.error) throw new Error(out.error.message);
+}
+
+// 계정과 내 자료 전부 지우기 (auth.users 삭제 → 모든 표 on delete cascade)
+export async function deleteMyAccount() {
+  await run(supabase.rpc('delete_my_account'));
+  await supabase.auth.signOut({ scope: 'local' });
+}
+
 // Supabase 응답에서 오류면 던지고, 아니면 data만 돌려줍니다.
 async function run(query) {
   const { data, error } = await query;
@@ -130,11 +171,11 @@ export const updateTask = (id, t) =>
       .eq('id', id),
   );
 
-export const softDeleteTask = (id) =>
-  run(supabase.from('tasks').update({ deleted_at: new Date().toISOString() }).eq('id', id));
-
-export const setTaskComment = (id, comment) =>
-  run(supabase.from('tasks').update({ comment: comment.trim(), updated_at: new Date().toISOString() }).eq('id', id));
+// 할 일 한 건 읽기·코멘트 고치기·지우기는 DB 함수(supabase/007_auth.sql)를 거칩니다.
+// 내 것이 아니거나 없는 할 일이면 서버가 404로 거절합니다.
+export const getTask = (id) => run(supabase.rpc('task_get', { p_task_id: id }));
+export const softDeleteTask = (id) => run(supabase.rpc('task_delete', { p_task_id: id }));
+export const setTaskComment = (id, comment) => run(supabase.rpc('task_update', { p_task_id: id, p_comment: comment }));
 
 export const setPartial = (id, partial) =>
   run(supabase.from('tasks').update({ partial, updated_at: new Date().toISOString() }).eq('id', id));
@@ -185,7 +226,7 @@ export const upsertDayEntry = (entry) =>
   run(
     supabase
       .from('day_entries')
-      .upsert({ ...entry, updated_at: new Date().toISOString() }, { onConflict: 'entry_date' }),
+      .upsert({ ...entry, updated_at: new Date().toISOString() }, { onConflict: 'user_id,entry_date' }),
   );
 
 export const fetchKeywords = () =>

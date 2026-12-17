@@ -1,9 +1,23 @@
-# PDS 다이어리 (T06)
+# PDS 다이어리 (T07 · 회원 인증·인가)
 
 계획(Plan) → 실행(Do) → 회고(See)를 하루 한 페이지로 기록하는 다이어리입니다.
 Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니다.
 
-> 지금은 로그인이 없어 링크를 아는 사람은 누구나 볼 수 있습니다. 남이 봐도 괜찮은 내용만 넣으세요. (접근 제어는 T07)
+> T06 최종 제출(commit 9eb8056, https://pds-diary-xi.vercel.app/)을 이어 받아 로그인과 계정별 접근 제어를 붙였습니다.
+> 첫 화면은 로그인 화면이고, 기록은 로그인한 계정의 것만 보입니다.
+
+## T07 인증
+
+| 파일 | 내용 |
+|---|---|
+| `supabase/007_auth.sql` | 모든 표에 `user_id` + 주인만 RLS, anon 권한 회수, T06 기록 이관, 할 일 한 건 함수, 계정 삭제 함수 |
+| `supabase/008_session_check.sql` | 모든 요청 앞에서 세션 확인 → 로그아웃·비밀번호 변경 뒤 이전 토큰 401 |
+| `supabase/009_not_found_404.sql` | 남의 할 일 한 건 읽기·수정·삭제를 404로 거절 |
+| `src/components/AuthScreen.jsx` | 로그인·가입 화면 (실패 문구 하나로 통일) |
+| `src/components/AccountPanel.jsx` | 비밀번호 바꾸기, 내보내기, 계정과 기록 지우기 |
+| `src/App.jsx` | 해시 주소(#/day #/book #/history #/account)와 로그인 문지기 |
+
+SQL은 007 → 008 → 009 순서로 SQL Editor에서 실행합니다. 007은 가입한 계정이 하나뿐일 때 실행해야 T06 기록이 그 계정으로 옮겨집니다.
 
 ## 구조
 
