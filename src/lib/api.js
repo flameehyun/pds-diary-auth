@@ -20,7 +20,16 @@ export async function signUp(email, password) {
 
 export async function signIn(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw new Error(LOGIN_FAIL);
+  if (error) {
+    // 없는 이메일·틀린 비밀번호는 같은 문구(계정 존재 여부를 알려 주지 않음).
+    // 그 밖의 이유(시도 횟수 제한·연결 실패·메일 미확인)는 고칠 방법이 달라서 따로 알려 줍니다.
+    if (error.status === 429 || /rate limit/i.test(error.message))
+      throw new Error('로그인 시도가 너무 많아요. 5분쯤 뒤에 다시 해 주세요.');
+    if (error.code === 'email_not_confirmed') throw new Error('메일함의 확인 링크를 먼저 눌러 주세요.');
+    if (!error.status || error.name === 'AuthRetryableFetchError')
+      throw new Error('로그인 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.');
+    throw new Error(LOGIN_FAIL);
+  }
   return data;
 }
 
