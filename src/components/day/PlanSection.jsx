@@ -6,7 +6,7 @@ import { CheckButton, TaskComment, TaskForm, taskMeta, useCompletion } from '../
 import { ChipGroup, PlanTag, PrioBadge, SectionHead } from '../ui.jsx';
 
 // Plan 구역: 지난 회고의 다짐, 분야별로 거를 수 있는 오늘 할 일, 할 일 적기
-export default function PlanSection({ date, plan, plans, reviews, dayTasks, act, notify }) {
+export default function PlanSection({ date, plan, plans, reviews, dayTasks, act, notify, openBook }) {
   const { toggle } = useCompletion(act, notify);
   const [editing, setEditing] = useState(null);
   const [only, setOnly] = useState('all');
@@ -66,9 +66,14 @@ export default function PlanSection({ date, plan, plans, reviews, dayTasks, act,
       {shown.length === 0 && (
         <p className="muted">
           {only === 'all'
-            ? '이날 마감인 할 일이 없어요.'
+            ? '이날 마감인 할 일이 없어요. 할 일은 계획 노트에서 세워요.'
             : '이 분야에는 이날 마감인 할 일이 없어요. 분야 전체 할 일은 누적 기록에서 볼 수 있어요.'}
         </p>
+      )}
+      {openBook && (
+        <button className="link" type="button" onClick={() => openBook('plan')}>
+          계획 노트에서 할 일 세우기 →
+        </button>
       )}
       <p className="small muted">
         ✓ 끝냄 · △ 일부만 함 (완료로 세지 않아요) · 미루면 마감일이 다음 날로 바뀌고 원래 날짜가 기록돼요

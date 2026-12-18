@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { toKstDate, todayKST } from '../lib/date.js';
 import StudyBoard from './StudyBoard.jsx';
 import TimeTable from './TimeTable.jsx';
@@ -52,6 +52,13 @@ export default function DayPage({ plan, plans, data, date, setDate, entryByDate,
   };
   const review = data.reviews.find((r) => r.plan_id === plan.id && r.review_date === date);
 
+  const [more, setMore] = useState(() => localStorage.getItem('day-more') === '1');
+  const toggleMore = () =>
+    setMore((v) => {
+      localStorage.setItem('day-more', v ? '0' : '1');
+      return !v;
+    });
+
   return (
     <div className="stack">
       <StudyBoard
@@ -63,23 +70,6 @@ export default function DayPage({ plan, plans, data, date, setDate, entryByDate,
         ddays={data.ddays}
         act={act}
       />
-      <div className="day-top">
-        <Calendar date={date} setDate={setDate} recorded={recorded} entryByDate={entryByDate} />
-        <section className="card tt-card" aria-label="타임테이블">
-          <TimeTable
-            date={date}
-            plan={plan}
-            plans={plans}
-            openTasks={openTasks}
-            dayExecs={dayExecs}
-            taskById={taskById}
-            blocks={data.timeBlocks}
-            act={act}
-            notify={notify}
-          />
-        </section>
-      </div>
-
       <article className="paper">
         <DayHeader date={date} setDate={setDate} plan={plan} entry={entry} act={act} />
         <PlanSection
@@ -90,29 +80,57 @@ export default function DayPage({ plan, plans, data, date, setDate, entryByDate,
           dayTasks={dayTasks}
           act={act}
           notify={notify}
-        />
-        <DoSection
-          date={date}
-          plans={plans}
-          dayExecs={dayExecs}
-          openTasks={openTasks}
-          taskById={taskById}
-          act={act}
-          notify={notify}
-        />
-        <NoteSection date={date} keywords={data.keywords.filter((k) => k.entry_date === date)} act={act} />
-        <SeeSection
-          date={date}
-          plan={plan}
-          plans={plans}
-          stats={stats}
-          review={review}
-          act={act}
-          notify={notify}
           openBook={openBook}
         />
         <DiarySection key={date} date={date} entry={entry} onSaved={() => act(async () => {})} />
       </article>
+
+      {/* 오늘 페이지는 할 일·일기·D-day만 먼저 보이고, 나머지 기록 도구는 접어 둡니다. */}
+      <button className="btn more-toggle" type="button" aria-expanded={more} onClick={toggleMore}>
+        {more ? '기록 도구 접기' : '기록 도구 펼치기 (달력·타임테이블·실행 기록·메모·회고)'}
+      </button>
+      {more && (
+        <>
+          <div className="day-top">
+            <Calendar date={date} setDate={setDate} recorded={recorded} entryByDate={entryByDate} />
+            <section className="card tt-card" aria-label="타임테이블">
+              <TimeTable
+                date={date}
+                plan={plan}
+                plans={plans}
+                openTasks={openTasks}
+                dayExecs={dayExecs}
+                taskById={taskById}
+                blocks={data.timeBlocks}
+                act={act}
+                notify={notify}
+              />
+            </section>
+          </div>
+          <article className="paper">
+            <DoSection
+              date={date}
+              plans={plans}
+              dayExecs={dayExecs}
+              openTasks={openTasks}
+              taskById={taskById}
+              act={act}
+              notify={notify}
+            />
+            <NoteSection date={date} keywords={data.keywords.filter((k) => k.entry_date === date)} act={act} />
+            <SeeSection
+              date={date}
+              plan={plan}
+              plans={plans}
+              stats={stats}
+              review={review}
+              act={act}
+              notify={notify}
+              openBook={openBook}
+            />
+          </article>
+        </>
+      )}
     </div>
   );
 }

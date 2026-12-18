@@ -2230,3 +2230,8 @@ details > summary {
     max-width: none;
   }
 }
+
+/* 오늘 페이지: 기록 도구 펼치기 버튼 */
+.more-toggle {
+  align-self: center;
+}
