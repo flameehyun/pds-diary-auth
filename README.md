@@ -15,9 +15,30 @@ Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니�
 | `supabase/009_not_found_404.sql` | 남의 할 일 한 건 읽기·수정·삭제를 404로 거절 |
 | `src/components/AuthScreen.jsx` | 로그인·가입 화면 (실패 문구 하나로 통일) |
 | `src/components/AccountPanel.jsx` | 비밀번호 바꾸기, 내보내기, 계정과 기록 지우기 |
-| `src/App.jsx` | 해시 주소(#/day #/book #/history #/account)와 로그인 문지기 |
+| `supabase/010_observation.sql` | 5일 관찰 설정·계획 규칙 변경 기록 표(주인만), 분야 보관 칸 |
+| `src/components/Observe.jsx` | 5일 관찰: 날짜별 지표, 1~5일차, 합계·평균과 손계산 식, 결측·중복·이상값·반올림·주 시작 규칙, 규칙 변경 전후 비교 |
+| `src/App.jsx` | 해시 주소(#/day #/book #/history #/observe #/account)와 로그인 문지기, 분야 보관함 |
 
-SQL은 007 → 008 → 009 순서로 SQL Editor에서 실행합니다. 007은 가입한 계정이 하나뿐일 때 실행해야 T06 기록이 그 계정으로 옮겨집니다.
+### 화면 주소
+
+| 주소 | 화면 | 로그인 |
+|---|---|---|
+| `#/login` · `#/signup` | 로그인 · 가입 | 필요 없음 |
+| `#/day` | 오늘 페이지 | 필요 |
+| `#/book` | 계획 노트 | 필요 |
+| `#/history` | 누적 기록 | 필요 |
+| `#/observe` | 5일 관찰 | 필요 |
+| `#/account` | 내 계정: 비밀번호 바꾸기, 내보내기, 계정과 기록 지우기 | 필요 |
+
+로그인하지 않은 채 필요한 주소를 열면 자료 대신 로그인 화면이 나옵니다.
+
+### 보안 요약
+
+- 비밀번호: Supabase Auth가 bcrypt(계정마다 다른 솔트)로 저장. 앱은 비밀번호를 저장·기록하지 않음
+- 사용자 식별: JWT 접근 토큰(1시간) + 리프레시 토큰, `Authorization` 헤더로만 전송(URL에 넣지 않음)
+- 로그아웃·비밀번호 변경: 서버 세션을 지우고, 이전 토큰은 요청마다 세션을 확인해 401
+- 다른 계정 자료: 목록에 섞이지 않고, 한 건 읽기·수정·삭제는 404, 남의 ID로 쓰기는 403
+- 아직 못 막은 것: 로그인 시도 횟수 제한(앱 자체), 비밀번호 재설정, MFA, 감사 로그
 
 ## 구조
 
@@ -33,10 +54,12 @@ SQL은 007 → 008 → 009 순서로 SQL Editor에서 실행합니다. 007은 �
 ## 처음 설정
 
 1. **Supabase 프로젝트 만들기**: supabase.com에서 새 프로젝트를 만들어요(지역은 Northeast Asia (Seoul) 추천).
-2. **DB 만들기**: 대시보드 → SQL Editor → `supabase/schema.sql` 내용을 붙여 넣고 Run.
-3. **키 넣기**: `.env.example`을 `.env.local`로 복사하고, Project Settings → API의 URL과 **anon(publishable) 키**를 넣어요.
+2. **DB 만들기**: 대시보드 → SQL Editor에서 `supabase/schema.sql` → `002`~`006` 순서로 Run.
+3. **로그인 설정**: Authentication → Sign In / Providers → Email에서 Confirm email을 끄고, 최소 비밀번호 길이를 8로.
+4. **내 계정 가입 후 인증 SQL**: 앱에서 가입한 뒤(계정 하나만 있을 때) `007` → `008` → `009` → `010` 순서로 Run.
+5. **키 넣기**: `.env.example`을 `.env.local`로 복사하고, Project Settings → API의 URL과 **anon(publishable) 키**를 넣어요.
    **service_role(secret) 키는 어디에도 넣지 않아요.**
-4. **실행**
+6. **실행**
    ```
    npm install
    npm run dev
@@ -46,10 +69,10 @@ SQL은 007 → 008 → 009 순서로 SQL Editor에서 실행합니다. 007은 �
 
 1. GitHub에 **공개 저장소**로 올려요. `.env.local`은 `.gitignore`로 빠져 있어요.
 2. Vercel → New Project → 저장소 선택 → Environment Variables에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 넣고 Deploy.
-3. **Settings → Deployment Protection에서 Vercel Authentication을 꺼요.** 켜져 있으면 시크릿 창에서 로그인 화면이 떠서 T06-C01에 걸려요.
+3. 정식 주소(`*.vercel.app`)가 시크릿 창에서 Vercel 로그인 없이 열리는지 확인해요. Vercel 로그인 화면이 뜨면 Settings → Deployment Protection에서 Vercel Authentication을 꺼요. (T07 배포: https://pds-diary-auth.vercel.app/)
 4. 새 시크릿 창에서 결과물 주소와 소스 주소가 로그인 없이 열리는지 확인해요.
 
-## 통과 기준 대응
+## 통과 기준 대응 (T06 기능)
 
 | 기준 | 어디서 |
 |---|---|
@@ -75,9 +98,9 @@ SQL은 007 → 008 → 009 순서로 SQL Editor에서 실행합니다. 007은 �
 - [ ] 새로고침 후 ID·날짜·값·단위가 같은지 확인
 - [ ] 시크릿 창에서 결과물·소스 주소가 로그인 없이 열리는지 확인
 
-## 짧은 확인 방법 (초안 — 제출 전에 내 말로 고치기)
+## 짧은 확인 방법 (T07)
 
-1. **어디로 가나요**: 결과물 주소를 열면 오늘 날짜의 다이어리 페이지가 나와요.
-2. **세 단계 안에 무엇을 하나요**: ① 오른쪽 위 "계획 노트" → ② "회고 집계"에서 "실제 시간" 숫자 누르기 → ③ 아래로 이동한 실행 기록 목록 확인
-3. **무엇이 보이면 통과인가요**: 실행 기록 합계 분이 회고의 실제 시간과 같고, 각 기록에 시작·종료 시각과 연결된 할 일이 보여요.
-4. **안 될 때는 무엇이 보이나요**: 맨 위에 "데이터를 불러오지 못했어요"라는 빨간 안내가 떠요.
+1. **어디로 가나요**: https://pds-diary-auth.vercel.app/#/book 를 새 시크릿 창에서 열어요.
+2. **세 단계 안에 무엇을 하나요**: ① 로그인하지 않은 채 연다 ② "가입" 탭에서 새 이메일로 가입한다 ③ 오른쪽 위 "로그아웃"을 누른다.
+3. **무엇이 보이면 통과인가요**: ①에서 자료 대신 로그인 화면, ②에서 남의 기록이 없는 빈 다이어리, ③에서 다시 로그인 화면이 보여요.
+4. **안 될 때는 무엇이 보이나요**: 로그인 없이 계획·할 일이 보이거나, 가입 직후 다른 사람의 분야 탭이 보여요.
