@@ -17,7 +17,7 @@ Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니�
 | `src/components/AccountPanel.jsx` | 비밀번호 바꾸기, 내보내기, 계정과 기록 지우기 |
 | `supabase/010_observation.sql` | 5일 관찰 설정·계획 규칙 변경 기록 표(주인만), 분야 보관 칸 |
 | `supabase/011_diary.sql` | 하루 회고 틀(오늘 한 줄·잘한 일·아쉬운 일·내일 할 일)과 오늘 들은 곡 칸 |
-| `src/components/day/DiarySection.jsx` | 오늘의 일기: 회고 틀 + 자유 일기(자동 저장) + 기분에 맞춘 오늘의 추천 음악 |
+| `src/components/day/DiarySection.jsx` | 오늘의 일기: 회고 틀 + 자유 일기(자동 저장) + 내가 직접 적는 오늘의 추천곡 |
 | `src/components/Journal.jsx` | 일기장: 지난 일기 모아 읽기·검색, 최근 5주 기분 달력, 요일별·기분별 평균 실행 시간 |
 | `public/manifest.webmanifest`, `public/sw.js` | 폰 홈 화면에 설치(PWA). 화면 껍데기만 저장하고 내 기록·로그인 정보는 저장하지 않음 |
 | `src/components/Observe.jsx` | 5일 관찰: 날짜별 지표, 1~5일차, 합계·평균과 손계산 식, 결측·중복·이상값·반올림·주 시작 규칙, 규칙 변경 전후 비교 |

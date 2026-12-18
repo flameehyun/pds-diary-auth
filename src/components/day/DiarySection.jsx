@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as api from '../../lib/api.js';
-import { moodOf } from '../../lib/moods.js';
-import { pickMusic } from '../../lib/music.js';
 import { SectionHead } from '../ui.jsx';
 
-// 하루 회고 틀 + 자유 일기 + 오늘의 추천 음악. 쓰는 동안 1.2초 쉬면 자동 저장합니다.
+// 하루 회고 틀 + 자유 일기 + 내가 고른 오늘의 추천곡. 쓰는 동안 1.2초 쉬면 자동 저장합니다.
 const FIELDS = [
   ['one_line', '오늘 한 줄', '오늘을 한 문장으로', 200, 1],
   ['good', '잘한 일', '작아도 괜찮아요', 1000, 2],
@@ -17,7 +15,6 @@ const pick = (e) => Object.fromEntries(KEYS.map((k) => [k, e?.[k] ?? '']));
 export default function DiarySection({ date, entry, onSaved }) {
   const [f, setF] = useState(() => pick(entry));
   const [status, setStatus] = useState('');
-  const [shift, setShift] = useState(0);
   const dirty = useRef(null);
   const timer = useRef(0);
 
@@ -56,9 +53,6 @@ export default function DiarySection({ date, entry, onSaved }) {
     timer.current = window.setTimeout(save, 1200);
   };
 
-  const mood = moodOf(entry?.mood);
-  const song = pickMusic(date, entry?.mood ?? 'clear', shift);
-
   return (
     <section className="sec diary-sec" aria-label="일기">
       <div className="split">
@@ -69,27 +63,13 @@ export default function DiarySection({ date, entry, onSaved }) {
       </div>
 
       <div className="music-card">
-        <div>
-          <p className="eyebrow">오늘의 추천 음악 · {mood.name}</p>
-          <p className="music-title">
-            {song.title} <span className="muted">— {song.artist}</span>
-          </p>
-        </div>
-        <div className="music-actions">
-          <a className="btn" href={song.url} target="_blank" rel="noopener noreferrer">
-            유튜브에서 듣기
-          </a>
-          <button className="btn" type="button" onClick={() => setShift((s) => s + 1)}>
-            다른 곡
-          </button>
-        </div>
         <label className="field">
-          오늘 들은 곡
+          오늘의 추천곡
           <input
             className="input"
             maxLength={200}
             value={f.music}
-            placeholder={`${song.title} — ${song.artist}`}
+            placeholder="곡 제목 — 가수"
             onChange={set('music')}
             onBlur={save}
           />
