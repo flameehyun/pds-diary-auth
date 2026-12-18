@@ -328,7 +328,8 @@ function Diary({ user, view, setView }) {
 
         {configured && !loading && !plan && !error && <CreatePlan act={act} onCreated={choosePlan} />}
 
-        {plan && (
+        {/* 오늘 페이지는 분야와 상관없이 하루를 보므로 분야 줄을 숨깁니다. */}
+        {plan && view !== 'day' && (
           <nav className="plan-tabs" aria-label="분야 고르기">
             <span className="plan-tabs-label">분야</span>
             {activePlans.map((p) => {

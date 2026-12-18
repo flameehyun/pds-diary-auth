@@ -1,23 +1,17 @@
 import { useEffect, useState } from 'react';
 import * as api from '../../lib/api.js';
 import { addDays, dayLabel, shortDate } from '../../lib/date.js';
-import { planColor } from '../../lib/moods.js';
 import { CheckButton, TaskComment, TaskForm, taskMeta, useCompletion } from '../TaskBits.jsx';
-import { ChipGroup, PlanTag, PrioBadge, SectionHead } from '../ui.jsx';
+import { PlanTag, PrioBadge, SectionHead } from '../ui.jsx';
 
 // Plan 구역: 지난 회고의 다짐, 분야별로 거를 수 있는 오늘 할 일, 할 일 적기
 export default function PlanSection({ date, plan, plans, reviews, dayTasks, act, notify, openBook }) {
   const { toggle } = useCompletion(act, notify);
   const [editing, setEditing] = useState(null);
-  const [only, setOnly] = useState('all');
   useEffect(() => setEditing(null), [date]);
 
   const pledge = reviews.find((r) => r.plan_id === plan.id && r.review_date < date);
-  const shown = only === 'all' ? dayTasks : dayTasks.filter((t) => t.plan_id === only);
-  const filterItems = [
-    { id: 'all', title: '전체', count: dayTasks.length },
-    ...plans.map((p) => ({ ...p, count: dayTasks.filter((t) => t.plan_id === p.id).length })),
-  ];
+  const shown = dayTasks;
 
   return (
     <section className="sec">
@@ -29,23 +23,6 @@ export default function PlanSection({ date, plan, plans, reviews, dayTasks, act,
             (R-{pledge.no}, {dayLabel(pledge.review_date)})
           </span>
         </p>
-      )}
-
-      {plans.length > 1 && (
-        <ChipGroup
-          label="분야별로 할 일 보기"
-          items={filterItems}
-          value={only}
-          onPick={setOnly}
-          renderItem={(x) => (
-            <>
-              {x.id !== 'all' && (
-                <span className="dot" style={{ background: planColor(plans, x.id).c }} aria-hidden="true" />
-              )}
-              {x.title} {x.count}
-            </>
-          )}
-        />
       )}
 
       {shown.map((t) =>
@@ -65,9 +42,7 @@ export default function PlanSection({ date, plan, plans, reviews, dayTasks, act,
       )}
       {shown.length === 0 && (
         <p className="muted">
-          {only === 'all'
-            ? '이날 마감인 할 일이 없어요. 할 일은 계획 노트에서 세워요.'
-            : '이 분야에는 이날 마감인 할 일이 없어요. 분야 전체 할 일은 누적 기록에서 볼 수 있어요.'}
+          이날 마감인 할 일이 없어요. 할 일은 계획 노트에서 세워요.
         </p>
       )}
       {openBook && (

@@ -567,7 +567,7 @@ details > summary {
   flex-wrap: wrap;
   gap: 12px;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--paper-line);
 }
@@ -2234,4 +2234,22 @@ details > summary {
 /* 오늘 페이지: 기록 도구 펼치기 버튼 */
 .more-toggle {
   align-self: center;
+}
+
+/* 오늘 페이지 머리: 날짜를 위에, 기분·날씨·컨디션을 아래 한 줄로 모아 빈 공간을 줄입니다. */
+.paper > .page-head {
+  flex-direction: column;
+  align-items: stretch;
+}
+.paper > .page-head .day-meta {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  row-gap: 8px;
+}
+.paper > .page-head .meta-label {
+  width: auto;
+}
+.paper > .page-head .day-meta > :last-child {
+  flex-basis: 100%;
 }

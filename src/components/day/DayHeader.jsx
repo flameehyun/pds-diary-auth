@@ -27,8 +27,7 @@ export default function DayHeader({ date, setDate, plan, entry, act }) {
         <div>
           <h1 className="serif h1">{longTitle(date)}</h1>
           <p className="small muted">
-            {date === today ? '오늘 · ' : ''}
-            {plan.title} · 계획 v{plan.current_version}
+            {date === today ? '오늘' : ''}
           </p>
         </div>
         <button className="round" onClick={() => setDate(addDays(date, 1))} aria-label="다음 날">
