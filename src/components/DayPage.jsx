@@ -9,6 +9,7 @@ import DoSection from './day/DoSection.jsx';
 import NoteSection from './day/NoteSection.jsx';
 import PlanSection from './day/PlanSection.jsx';
 import SeeSection from './day/SeeSection.jsx';
+import DiarySection from './day/DiarySection.jsx';
 
 // 하루 한 페이지.
 //  위쪽: 공부 요약(D-day·목표) 한 줄, 그 아래 달력 | 타임테이블(계획·실제) 나란히
@@ -110,6 +111,7 @@ export default function DayPage({ plan, plans, data, date, setDate, entryByDate,
           notify={notify}
           openBook={openBook}
         />
+        <DiarySection key={date} date={date} entry={entry} onSaved={() => act(async () => {})} />
       </article>
     </div>
   );

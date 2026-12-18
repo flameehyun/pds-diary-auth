@@ -2031,3 +2031,202 @@ details > summary {
     display: none;
   }
 }
+
+/* ---- 오늘의 일기 · 추천 음악 ---- */
+.diary-status {
+  font-variant-numeric: tabular-nums;
+}
+.music-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, var(--tint), var(--card));
+  border: 1px solid var(--line);
+}
+.music-card .field {
+  grid-column: 1 / -1;
+}
+.music-title {
+  margin: 2px 0 0;
+  font-family: var(--serif);
+  font-size: 18px;
+  color: var(--ink);
+}
+.music-actions {
+  display: flex;
+  gap: 6px;
+}
+.music-actions a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+.diary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.diary-grid .field {
+  flex: none;
+}
+.diary-area {
+  height: auto;
+  padding: 8px 10px;
+  resize: vertical;
+  line-height: 1.6;
+  font: inherit;
+  font-size: 14px;
+}
+.diary-free {
+  min-height: 180px;
+  background-image: repeating-linear-gradient(transparent, transparent 26px, var(--paper-line) 27px);
+  background-attachment: local;
+  line-height: 27px;
+}
+
+/* ---- 일기장 ---- */
+.journal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.journal-search {
+  max-width: 260px;
+}
+.journal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.journal-entry {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--jm, var(--line));
+  border-radius: 10px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.journal-entry p {
+  margin: 0;
+}
+.journal-date {
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--ink);
+}
+.journal-mood {
+  color: var(--jm);
+  font-weight: 700;
+}
+.journal-one {
+  font-family: var(--serif);
+  font-size: 17px;
+  color: var(--ink);
+}
+.journal-part b {
+  color: var(--muted);
+  font-size: 12px;
+  margin-right: 6px;
+}
+.journal-text {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.pattern-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.mood-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  max-width: 320px;
+}
+.mood-dow {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.mood-cell {
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 11px;
+  cursor: pointer;
+}
+.mood-cell[style] {
+  color: #fff;
+  border-color: transparent;
+}
+.mood-cell.today {
+  outline: 2px solid var(--ink);
+}
+.mood-cell:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.mood-legend {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+.mood-legend .dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.dow-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  height: 160px;
+  align-items: end;
+}
+.dow-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 4px;
+  font-size: 11px;
+}
+.dow-fill {
+  width: 70%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--main);
+}
+.dow-val {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .diary-grid,
+  .pattern-grid {
+    grid-template-columns: 1fr;
+  }
+  .music-card {
+    grid-template-columns: 1fr;
+  }
+  .journal-search {
+    max-width: none;
+  }
+}

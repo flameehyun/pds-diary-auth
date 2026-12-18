@@ -16,6 +16,10 @@ Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니�
 | `src/components/AuthScreen.jsx` | 로그인·가입 화면 (실패 문구 하나로 통일) |
 | `src/components/AccountPanel.jsx` | 비밀번호 바꾸기, 내보내기, 계정과 기록 지우기 |
 | `supabase/010_observation.sql` | 5일 관찰 설정·계획 규칙 변경 기록 표(주인만), 분야 보관 칸 |
+| `supabase/011_diary.sql` | 하루 회고 틀(오늘 한 줄·잘한 일·아쉬운 일·내일 할 일)과 오늘 들은 곡 칸 |
+| `src/components/day/DiarySection.jsx` | 오늘의 일기: 회고 틀 + 자유 일기(자동 저장) + 기분에 맞춘 오늘의 추천 음악 |
+| `src/components/Journal.jsx` | 일기장: 지난 일기 모아 읽기·검색, 최근 5주 기분 달력, 요일별·기분별 평균 실행 시간 |
+| `public/manifest.webmanifest`, `public/sw.js` | 폰 홈 화면에 설치(PWA). 화면 껍데기만 저장하고 내 기록·로그인 정보는 저장하지 않음 |
 | `src/components/Observe.jsx` | 5일 관찰: 날짜별 지표, 1~5일차, 합계·평균과 손계산 식, 결측·중복·이상값·반올림·주 시작 규칙, 규칙 변경 전후 비교 |
 | `src/App.jsx` | 해시 주소(#/day #/book #/history #/observe #/account)와 로그인 문지기, 분야 보관함 |
 
@@ -27,6 +31,7 @@ Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니�
 | `#/day` | 오늘 페이지 | 필요 |
 | `#/book` | 계획 노트 | 필요 |
 | `#/history` | 누적 기록 | 필요 |
+| `#/journal` | 일기장 · 기분 패턴 | 필요 |
 | `#/observe` | 5일 관찰 | 필요 |
 | `#/account` | 내 계정: 비밀번호 바꾸기, 내보내기, 계정과 기록 지우기 | 필요 |
 
@@ -56,7 +61,7 @@ Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니�
 1. **Supabase 프로젝트 만들기**: supabase.com에서 새 프로젝트를 만들어요(지역은 Northeast Asia (Seoul) 추천).
 2. **DB 만들기**: 대시보드 → SQL Editor에서 `supabase/schema.sql` → `002`~`006` 순서로 Run.
 3. **로그인 설정**: Authentication → Sign In / Providers → Email에서 Confirm email을 끄고, 최소 비밀번호 길이를 8로.
-4. **내 계정 가입 후 인증 SQL**: 앱에서 가입한 뒤(계정 하나만 있을 때) `007` → `008` → `009` → `010` 순서로 Run.
+4. **내 계정 가입 후 인증 SQL**: 앱에서 가입한 뒤(계정 하나만 있을 때) `007` → `008` → `009` → `010` → `011` 순서로 Run.
 5. **키 넣기**: `.env.example`을 `.env.local`로 복사하고, Project Settings → API의 URL과 **anon(publishable) 키**를 넣어요.
    **service_role(secret) 키는 어디에도 넣지 않아요.**
 6. **실행**
@@ -104,3 +109,8 @@ Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니�
 2. **세 단계 안에 무엇을 하나요**: ① 로그인하지 않은 채 연다 ② "가입" 탭에서 새 이메일로 가입한다 ③ 오른쪽 위 "로그아웃"을 누른다.
 3. **무엇이 보이면 통과인가요**: ①에서 자료 대신 로그인 화면, ②에서 남의 기록이 없는 빈 다이어리, ③에서 다시 로그인 화면이 보여요.
 4. **안 될 때는 무엇이 보이나요**: 로그인 없이 계획·할 일이 보이거나, 가입 직후 다른 사람의 분야 탭이 보여요.
+
+## 폰에 설치하기
+
+- 안드로이드 크롬: 주소를 연 뒤 메뉴(⋮) → **홈 화면에 추가** 또는 **앱 설치**
+- 아이폰 사파리: 공유 버튼 → **홈 화면에 추가**

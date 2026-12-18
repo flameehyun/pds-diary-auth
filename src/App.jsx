@@ -13,6 +13,7 @@ import History from './components/History.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
 import AccountPanel from './components/AccountPanel.jsx';
 import Observe from './components/Observe.jsx';
+import Journal from './components/Journal.jsx';
 
 const EMPTY = {
   tasks: [],
@@ -35,6 +36,7 @@ const NAV = [
   { id: 'day', label: '오늘 페이지' },
   { id: 'book', label: '계획 노트' },
   { id: 'history', label: '누적 기록' },
+  { id: 'journal', label: '일기장' },
   { id: 'observe', label: '5일 관찰' },
 ];
 
@@ -43,7 +45,7 @@ const initialTheme = () =>
   localStorage.getItem(THEME_KEY) ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
 
 // 화면 주소: #/day · #/book · #/history · #/account 는 로그인한 사람만, #/login · #/signup 은 누구나.
-const DATA_VIEWS = ['day', 'book', 'history', 'observe', 'account'];
+const DATA_VIEWS = ['day', 'book', 'history', 'journal', 'observe', 'account'];
 const readRoute = () => (window.location.hash.replace(/^#\/?/, '') || 'login').split('?')[0];
 
 function useHashRoute() {
@@ -397,6 +399,15 @@ function Diary({ user, view, setView }) {
             act={act}
             notify={notify}
             openBook={openBook}
+          />
+        )}
+        {view === 'journal' && (
+          <Journal
+            data={data}
+            goDay={(d) => {
+              setDate(d);
+              setView('day');
+            }}
           />
         )}
         {view === 'observe' && <Observe data={data} obs={obsState.obs} changes={obsState.changes} act={act} />}
