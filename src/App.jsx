@@ -12,6 +12,7 @@ import ExportPanel from './components/ExportPanel.jsx';
 import History from './components/History.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
 import AccountPanel from './components/AccountPanel.jsx';
+import Observe from './components/Observe.jsx';
 
 const EMPTY = {
   tasks: [],
@@ -34,6 +35,7 @@ const NAV = [
   { id: 'day', label: '오늘 페이지' },
   { id: 'book', label: '계획 노트' },
   { id: 'history', label: '누적 기록' },
+  { id: 'observe', label: '5일 관찰' },
 ];
 
 // 처음에는 기기 설정(밝게/어둡게)을 따르고, 버튼으로 바꾸면 그 선택을 기억합니다.
@@ -41,7 +43,7 @@ const initialTheme = () =>
   localStorage.getItem(THEME_KEY) ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
 
 // 화면 주소: #/day · #/book · #/history · #/account 는 로그인한 사람만, #/login · #/signup 은 누구나.
-const DATA_VIEWS = ['day', 'book', 'history', 'account'];
+const DATA_VIEWS = ['day', 'book', 'history', 'observe', 'account'];
 const readRoute = () => (window.location.hash.replace(/^#\/?/, '') || 'login').split('?')[0];
 
 function useHashRoute() {
@@ -99,6 +101,7 @@ function Diary({ user, view, setView }) {
   const [plans, setPlans] = useState([]);
   const [planId, setPlanId] = useState(() => localStorage.getItem(PLAN_KEY) ?? '');
   const [data, setData] = useState(EMPTY);
+  const [obsState, setObs] = useState({ obs: null, changes: [] });
   const [version, setVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -130,13 +133,15 @@ function Diary({ user, view, setView }) {
   const reload = useCallback(async () => {
     if (!configured) return;
     try {
-      const ps = await api.fetchPlans();
+      const [ps, ob, rc] = await Promise.all([api.fetchPlans(), api.fetchObservation(), api.fetchRuleChanges()]);
       setPlans(ps);
+      setObs({ obs: ob, changes: rc ?? [] });
       if (!ps.length) {
         setData(EMPTY);
         return;
       }
-      const p = ps.find((x) => x.id === planIdRef.current) ?? ps[0];
+      const live = ps.filter((x) => !x.archived_at);
+      const p = live.find((x) => x.id === planIdRef.current) ?? live[0] ?? ps[0];
       const [
         tasks,
         executions,
@@ -204,7 +209,10 @@ function Diary({ user, view, setView }) {
     [reload, notify],
   );
 
-  const plan = plans.find((p) => p.id === planId) ?? plans[0] ?? null;
+  // 보관한 분야는 탭에서 숨기고, 보관함에서 다시 꺼낼 수 있습니다.
+  const activePlans = plans.filter((p) => !p.archived_at);
+  const archivedPlans = plans.filter((p) => p.archived_at);
+  const plan = activePlans.find((p) => p.id === planId) ?? activePlans[0] ?? null;
   const choosePlan = (id) => {
     localStorage.setItem(PLAN_KEY, id);
     setPlanId(id);
@@ -321,7 +329,7 @@ function Diary({ user, view, setView }) {
         {plan && (
           <nav className="plan-tabs" aria-label="분야 고르기">
             <span className="plan-tabs-label">분야</span>
-            {plans.map((p) => {
+            {activePlans.map((p) => {
               const col = planColor(plans, p.id);
               const on = p.id === plan.id;
               return (
@@ -340,6 +348,32 @@ function Diary({ user, view, setView }) {
             <button className="plan-tab add" aria-expanded={addingPlan} onClick={() => setAddingPlan((a) => !a)}>
               + 분야 추가
             </button>
+            <button
+              className="plan-tab add"
+              onClick={() =>
+                window.confirm(`"${plan.title}" 분야를 보관할까요? 기록은 그대로 남고 탭에서만 숨겨져요.`) &&
+                act(() => api.setPlanArchived(plan.id, true), '분야를 보관했어요. 보관함에서 다시 꺼낼 수 있어요.')
+              }
+            >
+              이 분야 보관
+            </button>
+            {archivedPlans.length > 0 && (
+              <select
+                className="plan-tab add"
+                aria-label="보관함에서 꺼내기"
+                value=""
+                onChange={(e) =>
+                  e.target.value && act(() => api.setPlanArchived(e.target.value, false), '분야를 다시 꺼냈어요.')
+                }
+              >
+                <option value="">보관함 ({archivedPlans.length})</option>
+                {archivedPlans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title} 꺼내기
+                  </option>
+                ))}
+              </select>
+            )}
           </nav>
         )}
         {plan && addingPlan && (
@@ -365,6 +399,7 @@ function Diary({ user, view, setView }) {
             openBook={openBook}
           />
         )}
+        {view === 'observe' && <Observe data={data} obs={obsState.obs} changes={obsState.changes} act={act} />}
         {plan && view === 'history' && (
           <History
             plans={plans}

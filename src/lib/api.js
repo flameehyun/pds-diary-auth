@@ -271,6 +271,8 @@ export const fetchPostpones = () => run(supabase.from('task_postpones').select('
 export async function exportAll() {
   const tables = [
     'plans',
+    'observations',
+    'rule_changes',
     'plan_revisions',
     'tasks',
     'task_postpones',
@@ -288,7 +290,9 @@ export async function exportAll() {
         ? fetchDdays().then((r) => r ?? [])
         : t === 'time_blocks'
           ? fetchTimeBlocks().then((r) => r ?? [])
-          : run(supabase.from(t).select('*')),
+          : t === 'observations' || t === 'rule_changes'
+            ? soft(supabase.from(t).select('*'), [])
+            : run(supabase.from(t).select('*')),
     ),
   );
   const out = {
@@ -302,3 +306,36 @@ export async function exportAll() {
   });
   return out;
 }
+
+// 5일 관찰 · 규칙 변경 · 분야 보관 (supabase/010_observation.sql) ------------
+// 010을 아직 실행하지 않은 DB에서도 앱이 멈추지 않게, 표가 없으면 빈 값으로 둡니다.
+const soft = async (query, empty) => {
+  const { data, error } = await query;
+  if (error) return empty;
+  return data;
+};
+export const fetchObservation = () => soft(supabase.from('observations').select('*').maybeSingle(), null);
+export const fetchRuleChanges = () =>
+  soft(supabase.from('rule_changes').select('*').order('changed_at', { ascending: true }), []);
+export const saveObservation = (o) =>
+  run(
+    supabase.from('observations').insert({
+      question: o.question.trim(),
+      metric: o.metric,
+      rule_before: o.rule_before.trim(),
+      start_date: o.start_date,
+    }),
+  );
+export const addRuleChange = (r) =>
+  run(
+    supabase
+      .from('rule_changes')
+      .insert({ rule_before: r.rule_before.trim(), rule_after: r.rule_after.trim(), reason: r.reason.trim() }),
+  );
+export const setPlanArchived = (id, archived) =>
+  run(
+    supabase
+      .from('plans')
+      .update({ archived_at: archived ? new Date().toISOString() : null })
+      .eq('id', id),
+  );

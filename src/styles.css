@@ -1958,3 +1958,76 @@ details > summary {
     max-width: 130px;
   }
 }
+
+/* ---- 5일 관찰 ---- */
+.obs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.obs-form .field {
+  flex: none;
+}
+.obs-stat span {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.obs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.obs-table th,
+.obs-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.obs-table thead th {
+  color: var(--muted);
+  font-size: 12px;
+}
+.obs-table tr.off td {
+  color: var(--muted);
+}
+.obs-table tfoot th,
+.obs-table tfoot td {
+  border-top: 2px solid var(--ink);
+  border-bottom: 0;
+}
+.obs-change td {
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 12px;
+}
+.obs-week {
+  color: var(--muted);
+  font-size: 11px;
+}
+.obs-rules {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+.obs-rules dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+.obs-rules dd {
+  margin: 0;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .obs-table th:nth-child(4),
+  .obs-table td:nth-child(4) {
+    display: none;
+  }
+}
