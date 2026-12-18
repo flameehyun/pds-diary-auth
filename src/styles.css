@@ -2253,3 +2253,118 @@ details > summary {
 .paper > .page-head .day-meta > :last-child {
   flex-basis: 100%;
 }
+
+/* ===== 오늘 페이지: 종이 다이어리 ===== */
+.diary-paper {
+  --rule: 32px;
+  --margin-line: color-mix(in srgb, #e06c75 45%, transparent);
+  position: relative;
+  background-color: color-mix(in srgb, var(--paper) 88%, #fff6e0);
+  background-image: linear-gradient(90deg, transparent 46px, var(--margin-line) 46px, var(--margin-line) 47px, transparent 47px);
+  background-size: auto;
+  border-top: 1px solid var(--line);
+  border-radius: 6px 14px 14px 6px;
+  box-shadow:
+    inset 10px 0 14px -10px rgba(15, 21, 48, 0.18),
+    0 2px 10px rgba(15, 21, 48, 0.07);
+  padding: 30px 30px 34px 64px;
+  font-family: 'Gowun Batang', serif;
+}
+:root[data-theme='night'] .diary-paper {
+  background-color: var(--paper);
+}
+/* 앱 같은 배지·밑줄 대신 손으로 쓴 소제목처럼 */
+.diary-paper .mark {
+  display: none;
+}
+.diary-paper .sec-head {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.diary-paper .sec-head .h2 {
+  font-size: 22px;
+  color: var(--ink);
+}
+.diary-paper .sec-head .h2::before {
+  content: '— ';
+  color: var(--margin-line);
+}
+.diary-paper .page-head {
+  border-bottom: 1px dashed var(--paper-line);
+}
+.diary-paper .page-head .h1 {
+  font-size: 30px;
+  letter-spacing: -0.01em;
+}
+.diary-paper .day-meta {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+/* 안내용 작은 글씨는 다이어리에서는 감춥니다 */
+.diary-paper .page-head .day-meta > p.small,
+.diary-paper .sec > p.small.muted {
+  display: none;
+}
+
+/* 일기 칸: 줄 위에 바로 쓰는 느낌 */
+.diary-line {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.diary-label {
+  flex: none;
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.diary-input,
+.diary-free {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Gowun Batang', serif;
+  font-size: 16px;
+}
+.diary-input {
+  height: 40px;
+  padding: 0;
+}
+.diary-paper .diary-free {
+  min-height: calc(var(--rule) * 8);
+  padding: 4px 2px 0;
+  line-height: var(--rule);
+  background-image: repeating-linear-gradient(transparent, transparent calc(var(--rule) - 1px), color-mix(in srgb, var(--ink) 14%, transparent) calc(var(--rule) - 1px), color-mix(in srgb, var(--ink) 14%, transparent) var(--rule));
+  background-attachment: local;
+  resize: vertical;
+}
+.diary-paper .diary-small {
+  min-height: calc(var(--rule) * 3);
+}
+.diary-input:focus-visible,
+.diary-free:focus-visible {
+  box-shadow: 0 2px 0 0 var(--main);
+}
+.diary-input::placeholder,
+.diary-free::placeholder {
+  color: color-mix(in srgb, var(--ink) 35%, transparent);
+  font-style: italic;
+}
+.diary-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+@media (max-width: 720px) {
+  .diary-paper {
+    padding: 22px 16px 26px 34px;
+    background-image: linear-gradient(90deg, transparent 22px, var(--margin-line) 22px, var(--margin-line) 23px, transparent 23px);
+  }
+  .diary-paper .diary-grid {
+    grid-template-columns: 1fr;
+  }
+}

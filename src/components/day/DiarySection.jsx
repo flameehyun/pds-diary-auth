@@ -3,11 +3,15 @@ import * as api from '../../lib/api.js';
 import { SectionHead } from '../ui.jsx';
 
 // 하루 회고 틀 + 자유 일기 + 내가 고른 오늘의 추천곡. 쓰는 동안 1.2초 쉬면 자동 저장합니다.
+// 줄 종이에 쓰듯: 한 줄 → 오늘의 노래 → 자유 일기 → 짧은 회고 세 칸
+const LINES = [
+  ['one_line', '오늘 한 줄', '오늘을 한 문장으로', 200],
+  ['music', '♪ 오늘의 노래', '곡 제목 — 가수', 200],
+];
 const FIELDS = [
-  ['one_line', '오늘 한 줄', '오늘을 한 문장으로', 200, 1],
-  ['good', '잘한 일', '작아도 괜찮아요', 1000, 2],
-  ['regret', '아쉬운 일', '다음엔 어떻게 해 볼까', 1000, 2],
-  ['tomorrow', '내일 할 일', '내일의 나에게', 1000, 2],
+  ['good', '잘한 일', '작아도 괜찮아요', 1000],
+  ['regret', '아쉬운 일', '다음엔 어떻게 해 볼까', 1000],
+  ['tomorrow', '내일의 나에게', '내일 할 일, 하고 싶은 말', 1000],
 ];
 const KEYS = ['one_line', 'good', 'regret', 'tomorrow', 'diary', 'music'];
 const pick = (e) => Object.fromEntries(KEYS.map((k) => [k, e?.[k] ?? '']));
@@ -62,52 +66,47 @@ export default function DiarySection({ date, entry, onSaved }) {
         </span>
       </div>
 
-      <div className="music-card">
-        <label className="field">
-          오늘의 추천곡
+      {LINES.map(([k, label, ph, max]) => (
+        <label key={k} className="diary-line">
+          <span className="diary-label">{label}</span>
           <input
-            className="input"
-            maxLength={200}
-            value={f.music}
-            placeholder="곡 제목 — 가수"
-            onChange={set('music')}
+            className="diary-input"
+            maxLength={max}
+            placeholder={ph}
+            value={f[k]}
+            onChange={set(k)}
             onBlur={save}
           />
         </label>
-      </div>
+      ))}
+
+      <textarea
+        className="diary-free"
+        aria-label="자유 일기"
+        rows={10}
+        maxLength={10000}
+        placeholder="오늘 있었던 일, 떠오른 생각을 편하게 적어요."
+        value={f.diary}
+        onChange={set('diary')}
+        onBlur={save}
+      />
+      {f.diary.length > 9000 && <span className="small muted">{f.diary.length.toLocaleString()} / 10,000자</span>}
 
       <div className="diary-grid">
-        {FIELDS.map(([k, label, ph, max, rows]) => (
-          <label key={k} className={k === 'one_line' ? 'field wide' : 'field'}>
-            {label}
-            {rows === 1 ? (
-              <input className="input" maxLength={max} placeholder={ph} value={f[k]} onChange={set(k)} onBlur={save} />
-            ) : (
-              <textarea
-                className="input diary-area"
-                rows={rows}
-                maxLength={max}
-                placeholder={ph}
-                value={f[k]}
-                onChange={set(k)}
-                onBlur={save}
-              />
-            )}
+        {FIELDS.map(([k, label, ph, max]) => (
+          <label key={k} className="diary-box">
+            <span className="diary-label">{label}</span>
+            <textarea
+              className="diary-free diary-small"
+              rows={3}
+              maxLength={max}
+              placeholder={ph}
+              value={f[k]}
+              onChange={set(k)}
+              onBlur={save}
+            />
           </label>
         ))}
-        <label className="field wide">
-          자유 일기
-          <textarea
-            className="input diary-area diary-free"
-            rows={8}
-            maxLength={10000}
-            placeholder="오늘 있었던 일, 떠오른 생각을 편하게 적어요."
-            value={f.diary}
-            onChange={set('diary')}
-            onBlur={save}
-          />
-          <span className="small muted">{f.diary.length.toLocaleString()} / 10,000자</span>
-        </label>
       </div>
     </section>
   );

@@ -70,7 +70,7 @@ export default function DayPage({ plan, plans, data, date, setDate, entryByDate,
         ddays={data.ddays}
         act={act}
       />
-      <article className="paper">
+      <article className="paper diary-paper">
         <DayHeader date={date} setDate={setDate} plan={plan} entry={entry} act={act} />
         <PlanSection
           date={date}
