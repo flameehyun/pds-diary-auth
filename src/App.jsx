@@ -34,6 +34,7 @@ const THEME_KEY = 'pds-theme';
 // 상단 인덱스 탭 (다이어리 옆에 붙은 색 인덱스처럼)
 const NAV = [
   { id: 'day', label: '오늘 페이지' },
+  { id: 'log', label: '공부 기록' },
   { id: 'book', label: '계획 노트' },
   { id: 'history', label: '누적 기록' },
   { id: 'journal', label: '일기장' },
@@ -45,7 +46,7 @@ const initialTheme = () =>
   localStorage.getItem(THEME_KEY) ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
 
 // 화면 주소: #/day · #/book · #/history · #/account 는 로그인한 사람만, #/login · #/signup 은 누구나.
-const DATA_VIEWS = ['day', 'book', 'history', 'journal', 'observe', 'account'];
+const DATA_VIEWS = ['day', 'log', 'book', 'history', 'journal', 'observe', 'account'];
 const readRoute = () => (window.location.hash.replace(/^#\/?/, '') || 'login').split('?')[0];
 
 function useHashRoute() {
@@ -305,9 +306,11 @@ function Diary({ user, view, setView }) {
       </header>
 
       <div className="wrap">
-        <p className="notice" role="note">
-          {user.email} 계정으로 로그인했어요. 이 계정의 기록만 보이고, 다른 계정의 기록은 서버가 내주지 않아요.
-        </p>
+        {view !== 'day' && (
+          <p className="notice" role="note">
+            {user.email} 계정으로 로그인했어요. 이 계정의 기록만 보이고, 다른 계정의 기록은 서버가 내주지 않아요.
+          </p>
+        )}
 
         {view === 'account' && <AccountPanel user={user} notify={notify} onBack={() => setView('day')} />}
 
@@ -389,8 +392,9 @@ function Diary({ user, view, setView }) {
           />
         )}
 
-        {plan && view === 'day' && (
+        {plan && (view === 'day' || view === 'log') && (
           <DayPage
+            mode={view === 'day' ? 'diary' : 'log'}
             plan={plan}
             plans={plans}
             data={data}

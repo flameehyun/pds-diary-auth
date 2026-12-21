@@ -11,6 +11,13 @@ export default function AuthScreen({ mode, setMode, wanted }) {
   const [msg, setMsg] = useState('');
   const [ok, setOk] = useState('');
   const isSignup = mode === 'signup';
+  // 표지에 오늘 날짜(서울)를 크게
+  const now = new Date();
+  const cover = {
+    d: now.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', day: 'numeric' }).replace(/\D/g, ''),
+    m: now.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric' }).replace(/\D/g, ''),
+    wd: now.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', weekday: 'long' }),
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -44,6 +51,10 @@ export default function AuthScreen({ mode, setMode, wanted }) {
     <main className="auth-wrap">
       <form className="paper auth-card" onSubmit={submit} aria-labelledby="auth-title">
         <div>
+          <p className="auth-date" aria-hidden="true">
+            <b>{cover.d}</b>
+            {cover.m}월 · {cover.wd}
+          </p>
           <p className="eyebrow">PLAN · DO · SEE</p>
           <h1 id="auth-title" className="serif auth-title">
             {isSignup ? '새 일지 만들기' : '나의 계획 일지'}

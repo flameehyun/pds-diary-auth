@@ -2231,94 +2231,293 @@ details > summary {
   }
 }
 
-/* 오늘 페이지: 기록 도구 펼치기 버튼 */
-.more-toggle {
-  align-self: center;
-}
-
-/* 오늘 페이지 머리: 날짜를 위에, 기분·날씨·컨디션을 아래 한 줄로 모아 빈 공간을 줄입니다. */
-.paper > .page-head {
+/* =========================================================
+   오늘 페이지 = 다이어리 한 장
+   따뜻한 종이색, 명조 날짜, 작은 자간 넓은 소제목, 선 위에 쓰는 일기.
+   강조색은 그날 기분 색(--main)을 그대로 씁니다.
+   ========================================================= */
+.diary-page {
+  --dp-paper: #fffdf9;
+  --dp-ink: #2d2a26;
+  --dp-soft: #8d867b;
+  --dp-rule: #ebe5da;
+  --dp-line: 34px;
+  max-width: 780px;
+  width: 100%;
+  margin: 6px auto 0;
+  padding: 48px 56px 56px;
+  display: flex;
   flex-direction: column;
-  align-items: stretch;
-}
-.paper > .page-head .day-meta {
-  flex-direction: row;
-  flex-wrap: wrap;
-  column-gap: 22px;
-  row-gap: 8px;
-}
-.paper > .page-head .meta-label {
-  width: auto;
-}
-.paper > .page-head .day-meta > :last-child {
-  flex-basis: 100%;
-}
-
-/* ===== 오늘 페이지: 종이 다이어리 ===== */
-.diary-paper {
-  --rule: 32px;
-  --margin-line: color-mix(in srgb, #e06c75 45%, transparent);
-  position: relative;
-  background-color: color-mix(in srgb, var(--paper) 88%, #fff6e0);
-  background-image: linear-gradient(90deg, transparent 46px, var(--margin-line) 46px, var(--margin-line) 47px, transparent 47px);
-  background-size: auto;
-  border-top: 1px solid var(--line);
-  border-radius: 6px 14px 14px 6px;
+  gap: 44px;
+  background: var(--dp-paper);
+  color: var(--dp-ink);
+  border-radius: 20px;
   box-shadow:
-    inset 10px 0 14px -10px rgba(15, 21, 48, 0.18),
-    0 2px 10px rgba(15, 21, 48, 0.07);
-  padding: 30px 30px 34px 64px;
-  font-family: 'Gowun Batang', serif;
+    0 1px 0 #efe8dc,
+    0 18px 50px -24px rgba(70, 50, 20, 0.28);
 }
-:root[data-theme='night'] .diary-paper {
-  background-color: var(--paper);
-}
-/* 앱 같은 배지·밑줄 대신 손으로 쓴 소제목처럼 */
-.diary-paper .mark {
-  display: none;
-}
-.diary-paper .sec-head {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-.diary-paper .sec-head .h2 {
-  font-size: 22px;
-  color: var(--ink);
-}
-.diary-paper .sec-head .h2::before {
-  content: '— ';
-  color: var(--margin-line);
-}
-.diary-paper .page-head {
-  border-bottom: 1px dashed var(--paper-line);
-}
-.diary-paper .page-head .h1 {
-  font-size: 30px;
-  letter-spacing: -0.01em;
-}
-.diary-paper .day-meta {
-  background: transparent;
-  border: none;
-  padding: 0;
-}
-/* 안내용 작은 글씨는 다이어리에서는 감춥니다 */
-.diary-paper .page-head .day-meta > p.small,
-.diary-paper .sec > p.small.muted {
-  display: none;
+:root[data-theme='night'] .diary-page {
+  --dp-paper: var(--card);
+  --dp-ink: var(--ink);
+  --dp-soft: var(--muted);
+  --dp-rule: var(--line);
+  box-shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.6);
 }
 
-/* 일기 칸: 줄 위에 바로 쓰는 느낌 */
-.diary-line {
+/* 머리: 큰 날짜 */
+.dp-head {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--dp-rule);
+}
+.dp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+.dp-ym {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  color: var(--dp-soft);
+}
+.dp-date {
+  margin: 0;
   display: flex;
   align-items: baseline;
   gap: 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  font-family: var(--serif);
+  font-weight: 400;
+}
+.dp-num {
+  font-size: 68px;
+  line-height: 0.9;
+  color: var(--dp-ink);
+  letter-spacing: -0.02em;
+}
+.dp-wd {
+  font-size: 19px;
+  color: var(--main);
+}
+.dp-nav {
+  display: flex;
+  gap: 6px;
+}
+.dp-nav button {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--dp-rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dp-ink);
+  font-size: 15px;
+  cursor: pointer;
+}
+.dp-nav button:hover:not(:disabled) {
+  border-color: var(--dp-soft);
+}
+.dp-nav .dp-today {
+  font-size: 13px;
+}
+.dp-nav button:disabled {
+  color: var(--dp-soft);
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* D-day: 작은 꼬리표 */
+.dp-dday .dday {
+  gap: 8px;
+}
+.dp-dday .dday-item {
+  padding: 4px 4px 4px 12px;
+  background: transparent;
+  color: var(--dp-ink);
+  border: 1px solid var(--dp-rule);
+  font-size: 13px;
+}
+.dp-dday .dday-num {
+  color: var(--main);
+  font-size: 13px;
+}
+.dp-dday .dday-x {
+  color: var(--dp-soft);
+}
+.dp-dday .dday-add {
+  min-height: 30px;
+  border-color: var(--dp-rule);
+  color: var(--dp-soft);
+  font-size: 13px;
+}
+
+/* 기분·날씨·컨디션: 테두리 없는 글자 버튼, 고른 것만 살짝 칠함 */
+.dp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 0;
+}
+.dp-meta .chips {
+  gap: 2px;
+  padding-right: 14px;
+  margin-right: 14px;
+  border-right: 1px solid var(--dp-rule);
+}
+.dp-meta .chips:last-child {
+  border-right: none;
+  margin-right: 0;
+  padding-right: 0;
+}
+.dp-meta .chip {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dp-soft);
+  font-size: 13px;
+}
+.dp-meta .chip:hover {
+  color: var(--dp-ink);
+}
+.dp-meta .chip.on {
+  border: 1px solid color-mix(in srgb, var(--main) 35%, transparent);
+  background: color-mix(in srgb, var(--main) 9%, transparent);
+  color: var(--dp-ink);
+  font-weight: 600;
+}
+
+/* 소제목: 배지 대신 작은 자간 넓은 글씨 */
+.diary-page .sec {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.diary-page .sec-head {
+  padding: 0;
+  border: none;
+}
+.diary-page .mark {
+  display: none;
+}
+.diary-page .sec-head .h2 {
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--dp-soft);
+}
+.diary-page .split {
+  align-items: baseline;
+}
+
+/* 할 일: 선으로만 나눈 목록 */
+.diary-page .pledge {
+  margin: 0;
+  padding: 2px 0 2px 14px;
+  background: none;
+  border: none;
+  border-left: 2px solid var(--main);
+  border-radius: 0;
+  color: var(--dp-soft);
+  font-family: var(--serif);
+  font-size: 14px;
+}
+.diary-page .task-row,
+.diary-page .task-row.dashed {
+  padding: 14px 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--dp-rule);
+  border-radius: 0;
+}
+.diary-page .task-title {
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--dp-ink);
+}
+.diary-page .plan-tag,
+.diary-page .sec > p.small.muted {
+  display: none;
+}
+.diary-page .row-actions {
+  gap: 4px;
+}
+.diary-page .row-actions .btn,
+.diary-page .row-actions .tri {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--dp-rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dp-soft);
+  font-size: 12px;
+}
+.diary-page .row-actions .tri {
+  width: 32px;
+  padding: 0;
+}
+.diary-page .sec > .link,
+.diary-page .sec details > summary {
+  align-self: flex-start;
+  color: var(--dp-soft);
+  font-size: 13px;
+}
+
+.diary-page .task-row {
+  align-items: flex-start;
+  gap: 14px;
+}
+.diary-page .check {
+  width: 26px;
+  height: 26px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--dp-soft) 70%, transparent);
+  background: transparent;
+}
+.diary-page .check.on {
+  border-color: var(--main);
+  background: var(--main);
+}
+.diary-page .task-row .small.muted {
+  font-size: 12px;
+  color: var(--dp-soft);
+}
+.diary-page .task-row .warn {
+  font-weight: 400;
+}
+.diary-page .comment-add {
+  min-height: 0;
+  padding: 0;
+  margin-top: 4px;
+  border: none;
+  background: none;
+  color: var(--dp-soft);
+  font-size: 12px;
+}
+.diary-page .comment-add:hover {
+  color: var(--dp-ink);
+}
+
+/* 일기: 선 위에 쓰기 */
+.diary-line {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  border-bottom: 1px solid var(--dp-rule);
 }
 .diary-label {
   flex: none;
-  font-size: 13px;
-  color: var(--ink-2);
-  white-space: nowrap;
+  min-width: 72px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--dp-soft);
 }
 .diary-input,
 .diary-free {
@@ -2326,45 +2525,169 @@ details > summary {
   border: none;
   outline: none;
   background: transparent;
-  color: var(--ink);
-  font-family: 'Gowun Batang', serif;
+  color: var(--dp-ink);
+  font-family: var(--serif);
   font-size: 16px;
 }
 .diary-input {
-  height: 40px;
+  height: 44px;
   padding: 0;
 }
-.diary-paper .diary-free {
-  min-height: calc(var(--rule) * 8);
-  padding: 4px 2px 0;
-  line-height: var(--rule);
-  background-image: repeating-linear-gradient(transparent, transparent calc(var(--rule) - 1px), color-mix(in srgb, var(--ink) 14%, transparent) calc(var(--rule) - 1px), color-mix(in srgb, var(--ink) 14%, transparent) var(--rule));
+.diary-free {
+  min-height: calc(var(--dp-line) * 8);
+  padding: 0 2px;
+  line-height: var(--dp-line);
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent calc(var(--dp-line) - 1px),
+    var(--dp-rule) calc(var(--dp-line) - 1px),
+    var(--dp-rule) var(--dp-line)
+  );
   background-attachment: local;
   resize: vertical;
 }
-.diary-paper .diary-small {
-  min-height: calc(var(--rule) * 3);
-}
-.diary-input:focus-visible,
-.diary-free:focus-visible {
-  box-shadow: 0 2px 0 0 var(--main);
+.diary-small {
+  min-height: calc(var(--dp-line) * 3);
 }
 .diary-input::placeholder,
 .diary-free::placeholder {
-  color: color-mix(in srgb, var(--ink) 35%, transparent);
-  font-style: italic;
+  color: color-mix(in srgb, var(--dp-soft) 65%, transparent);
+}
+.diary-input:focus-visible,
+.diary-free:focus-visible {
+  outline: none;
+}
+.diary-line:focus-within {
+  border-bottom-color: var(--main);
+}
+.diary-page .diary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 8px;
 }
 .diary-box {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
 }
+
 @media (max-width: 720px) {
-  .diary-paper {
-    padding: 22px 16px 26px 34px;
-    background-image: linear-gradient(90deg, transparent 22px, var(--margin-line) 22px, var(--margin-line) 23px, transparent 23px);
+  .diary-page {
+    padding: 30px 20px 36px;
+    gap: 34px;
+    border-radius: 16px;
   }
-  .diary-paper .diary-grid {
+  .dp-num {
+    font-size: 54px;
+  }
+  .dp-top {
+    align-items: flex-start;
+  }
+  .dp-meta .chips {
+    border-right: none;
+    margin-right: 6px;
+    padding-right: 0;
+  }
+  .diary-page .diary-grid {
     grid-template-columns: 1fr;
+    gap: 18px;
   }
+  .diary-page .task-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* =========================================================
+   로그인 화면: 다이어리 표지처럼
+   ========================================================= */
+.auth-wrap {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--main) 14%, transparent), transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, color-mix(in srgb, #e9b87a 22%, transparent), transparent 60%),
+    var(--bg);
+}
+.auth-card.paper {
+  width: min(420px, 100%);
+  padding: 44px 40px 40px;
+  gap: 18px;
+  background: #fffdf9;
+  background-image: none;
+  border: none;
+  border-radius: 22px;
+  box-shadow:
+    0 1px 0 #efe8dc,
+    0 30px 70px -30px rgba(60, 40, 15, 0.35);
+}
+:root[data-theme='night'] .auth-card.paper {
+  background: var(--card);
+}
+.auth-date {
+  margin: 0 0 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--serif);
+  color: var(--muted);
+}
+.auth-date b {
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 0.9;
+  color: var(--ink);
+}
+.auth-card .eyebrow {
+  letter-spacing: 0.24em;
+}
+.auth-title {
+  font-size: 30px;
+  font-weight: 400;
+}
+.auth-tabs {
+  padding: 0;
+  gap: 18px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+.auth-tabs button {
+  flex: none;
+  height: 38px;
+  padding: 0 2px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.auth-tabs button[aria-selected='true'] {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  border-bottom-color: var(--main);
+}
+.auth-card .field {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.auth-card .input {
+  height: 44px;
+  padding: 0 2px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font-size: 15px;
+}
+.auth-card .input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--main);
+}
+.auth-card .btn-primary {
+  margin-top: 10px;
+  height: 48px;
+  border-radius: 999px;
+  font-size: 15px;
 }

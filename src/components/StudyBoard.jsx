@@ -32,7 +32,7 @@ function Ring({ pct }) {
 
 const dLabel = (n) => (n > 0 ? `D-${n}` : n === 0 ? 'D-DAY' : `D+${-n}`);
 
-export default function StudyBoard({ plan, plans, date, dayExecs, dayTasks, ddays, act }) {
+export default function StudyBoard({ compact = false, plan, plans, date, dayExecs, dayTasks, ddays, act }) {
   const [adding, setAdding] = useState(false);
   const [f, setF] = useState({ title: '', target_date: '' });
   // 저장한 D-day가 없으면 계획 종료일을 대신 보여 줍니다.
@@ -56,61 +56,68 @@ export default function StudyBoard({ plan, plans, date, dayExecs, dayTasks, dday
   const done = dayTasks.filter((t) => t.is_done).length;
   const partial = dayTasks.filter((t) => !t.is_done && t.partial).length;
 
-  return (
-    <section className="board" aria-label="오늘의 공부 요약">
-      <div className="board-top">
-        <div className="dday">
-          {list.map((d) => (
-            <div key={d.id ?? 'plan'} className="dday-item">
-              <span className="dday-num">{dLabel(daysBetween(date, d.target_date))}</span>
-              <span className="small">
-                {d.title} · {shortDate(d.target_date)}
-              </span>
-              {d.id && (
-                <button
-                  className="dday-x"
-                  aria-label={`${d.title} D-day 지우기`}
-                  onClick={() => act(() => api.deleteDday(d.id))}
-                >
-                  ×
-                </button>
-              )}
-            </div>
-          ))}
-          {ddays === null ? (
-            <p className="small dday-hint">D-day를 저장하려면 Supabase에서 002_ddays.sql을 한 번 실행해 주세요.</p>
-          ) : adding ? (
-            <form className="dday-form" onSubmit={save}>
-              <input
-                className="input"
-                value={f.title}
-                onChange={(e) => setF({ ...f, title: e.target.value })}
-                maxLength={60}
-                required
-                placeholder="예: AICE 시험"
-                aria-label="D-day 이름"
-              />
-              <input
-                className="input"
-                type="date"
-                value={f.target_date}
-                onChange={(e) => setF({ ...f, target_date: e.target.value })}
-                required
-                aria-label="D-day 날짜"
-              />
-              <button className="btn" type="submit">
-                저장
-              </button>
-              <button className="btn ghost" type="button" onClick={() => setAdding(false)}>
-                취소
-              </button>
-            </form>
-          ) : (
-            <button className="dday-add" onClick={() => setAdding(true)}>
-              + D-day 추가
+  const ddayBlock = (
+    <div className="dday">
+      {list.map((d) => (
+        <div key={d.id ?? 'plan'} className="dday-item">
+          <span className="dday-num">{dLabel(daysBetween(date, d.target_date))}</span>
+          <span className="small">
+            {d.title} · {shortDate(d.target_date)}
+          </span>
+          {d.id && (
+            <button
+              className="dday-x"
+              aria-label={`${d.title} D-day 지우기`}
+              onClick={() => act(() => api.deleteDday(d.id))}
+            >
+              ×
             </button>
           )}
         </div>
+      ))}
+      {ddays === null ? (
+        <p className="small dday-hint">D-day를 저장하려면 Supabase에서 002_ddays.sql을 한 번 실행해 주세요.</p>
+      ) : adding ? (
+        <form className="dday-form" onSubmit={save}>
+          <input
+            className="input"
+            value={f.title}
+            onChange={(e) => setF({ ...f, title: e.target.value })}
+            maxLength={60}
+            required
+            placeholder="예: AICE 시험"
+            aria-label="D-day 이름"
+          />
+          <input
+            className="input"
+            type="date"
+            value={f.target_date}
+            onChange={(e) => setF({ ...f, target_date: e.target.value })}
+            required
+            aria-label="D-day 날짜"
+          />
+          <button className="btn" type="submit">
+            저장
+          </button>
+          <button className="btn ghost" type="button" onClick={() => setAdding(false)}>
+            취소
+          </button>
+        </form>
+      ) : (
+        <button className="dday-add" onClick={() => setAdding(true)}>
+          + D-day 추가
+        </button>
+      )}
+    </div>
+  );
+
+  // 다이어리(오늘 페이지)에서는 D-day 줄만 작게 보여 줍니다.
+  if (compact) return <div className="dp-dday">{ddayBlock}</div>;
+
+  return (
+    <section className="board" aria-label="오늘의 공부 요약">
+      <div className="board-top">
+        {ddayBlock}
         <div className="board-stat">
           <Ring pct={pct} />
           <div>
