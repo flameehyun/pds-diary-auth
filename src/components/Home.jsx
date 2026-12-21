@@ -6,7 +6,7 @@ import { conditionOf, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
 import ConditionGauge from './ConditionGauge.jsx';
 import GoalCard from './GoalCard.jsx';
-import { MoodFace, Sprout, WeatherIcon } from './Doodles.jsx';
+import { MoodFace, Sprout, Squiggle, Sticker, WeatherIcon } from './Doodles.jsx';
 
 // 홈: 기록을 카드로 모아 보는 첫 화면. 카드를 누르면 해당 화면으로 갑니다.
 const dLabel = (n) => (n > 0 ? `D-${n}` : n === 0 ? 'D-DAY' : `D+${-n}`);
@@ -82,13 +82,17 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
   return (
     <div className="home">
       <header className="home-greet">
-        <p className="home-hello serif">{greet}</p>
+        <p className="home-hello serif">
+          {greet}
+          <Sticker kind={hour >= 18 || hour < 5 ? 'moon' : 'sparkle'} size={30} className="hello-st" />
+        </p>
+        <Squiggle width={150} className="hello-sq" />
         <p className="hmuted">
           {Number(today.slice(5, 7))}월 {Number(today.slice(8))}일 {dowOf(today)}요일 · 오늘도 한 줄 남겨 볼까요?
         </p>
       </header>
 
-      <section className="hcard hcard-today" onClick={() => goDay(today)} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && goDay(today)}>
+      <section className="hcard hcard-today tape tape-a" onClick={() => goDay(today)} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && goDay(today)}>
         <Thumb date={today} entry={todayEntry} photo={photos[today]} className="hcard-thumb" />
         <div className="hcard-body">
           <p className="hcard-label">오늘 · {dowOf(today)}요일</p>
@@ -120,6 +124,7 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
       </section>
 
       <section className="hcard hcard-wx">
+        <Sticker kind="cloud" size={34} className="corner-st" />
         <p className="hcard-label">서울 날씨</p>
         {wx ? (
           <>
@@ -168,7 +173,8 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
         act={act}
       />
 
-      <section className="hcard">
+      <section className="hcard tape tape-b">
+        <Sticker kind="star" size={28} className="corner-st" />
         <p className="hcard-label">D-day</p>
         {ddays.length ? (
           <ul className="hlist">
@@ -213,6 +219,7 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
       </section>
 
       <section className="hcard" onClick={() => setView('journal')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('journal')}>
+        <Sticker kind="heart" size={26} className="corner-st" />
         <p className="hcard-label">최근 2주 기분</p>
         <div className="hmoods">
           {twoWeeks.map((d) => {
@@ -263,7 +270,8 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
         </section>
       )}
 
-      <section className="hcard hcard-wide">
+      <section className="hcard hcard-wide tape tape-c">
+        <Sticker kind="flower" size={34} className="corner-st" />
         <div className="split">
           <p className="hcard-label">최근 기록</p>
           <button className="link small" type="button" onClick={() => setView('journal')}>

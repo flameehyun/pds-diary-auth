@@ -4704,3 +4704,216 @@ select.input {
 :root[data-theme='night'] .palette button {
   border-color: var(--bg);
 }
+
+/* =========================================================
+   다이어리 꾸미기 — 마스킹테이프 · 스티커 · 물결 밑줄 · 반짝
+   ========================================================= */
+.hcard,
+.diary-page,
+.paper,
+.card {
+  position: relative;
+}
+/* 마스킹테이프 */
+.tape::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 92px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -3deg;
+  border-radius: 2px;
+  background: var(--tp, #f6d6dd);
+  opacity: 0.78;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  pointer-events: none;
+  z-index: 2;
+}
+.tape-a::after {
+  --tp: repeating-linear-gradient(45deg, #f7cfd8 0 8px, #fbe3e8 8px 16px);
+  left: 28%;
+  rotate: -4deg;
+}
+.tape-b::after {
+  --tp: #cfe3f7;
+  width: 70px;
+  rotate: 4deg;
+}
+.tape-c::after {
+  --tp: repeating-linear-gradient(90deg, #fbe7b5 0 10px, #fdf1d3 10px 20px);
+  left: 20%;
+  rotate: -2deg;
+}
+.tape-d::after {
+  --tp: repeating-linear-gradient(-45deg, #cfe8cf 0 7px, #e6f3e3 7px 14px);
+  left: 30%;
+  width: 76px;
+  rotate: -5deg;
+}
+.tape-e::after {
+  --tp: radial-gradient(circle, #fff 1.6px, transparent 2px) 0 0 / 9px 9px, #e2d8f5;
+  left: 70%;
+  width: 76px;
+  rotate: 3deg;
+}
+.tape::after {
+  background: var(--tp);
+}
+:root[data-theme='night'] .tape::after {
+  opacity: 0.55;
+}
+
+/* 모서리 스티커 */
+.sticker {
+  flex: none;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.12));
+}
+.corner-st {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  rotate: 12deg;
+  z-index: 3;
+  transition: rotate 0.3s ease, scale 0.3s ease;
+}
+.hcard:hover .corner-st {
+  rotate: -6deg;
+  scale: 1.12;
+}
+.goal-st {
+  top: auto;
+  bottom: -10px;
+  right: -6px;
+  rotate: -10deg;
+}
+.hcard-wx .corner-st {
+  top: -14px;
+  right: 18px;
+  rotate: -6deg;
+}
+
+/* 인사말: 스티커 + 물결 밑줄 */
+.home-hello {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.hello-st {
+  rotate: 10deg;
+  animation: bob 3.2s ease-in-out infinite;
+}
+.squiggle {
+  display: block;
+  color: color-mix(in srgb, var(--main) 45%, transparent);
+  margin: -2px 0 6px 2px;
+}
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+/* 카드 소제목 앞 작은 점 */
+.hcard-label::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: 2px;
+  background: color-mix(in srgb, var(--main) 55%, transparent);
+}
+
+/* 체크할 때 반짝 */
+.gcheck,
+.check {
+  position: relative;
+}
+.gcheck.on::after,
+.task-row.done .check::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ffd76a 1.6px, transparent 2.2px) 50% 0 / 6px 6px no-repeat,
+    radial-gradient(circle, #ffa5b8 1.6px, transparent 2.2px) 100% 50% / 6px 6px no-repeat,
+    radial-gradient(circle, #a9c8ff 1.6px, transparent 2.2px) 50% 100% / 6px 6px no-repeat,
+    radial-gradient(circle, #b6e3b0 1.6px, transparent 2.2px) 0 50% / 6px 6px no-repeat;
+  animation: burst 0.6s ease-out forwards;
+}
+@keyframes burst {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+/* 오늘 페이지: 모눈 종이 · 날짜 스티커 · 사진 테이프 */
+.diary-page {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+.dp-head {
+  position: relative;
+}
+.dp-st {
+  position: absolute;
+  top: -18px;
+  right: 6px;
+  rotate: 14deg;
+}
+.dp-st2 {
+  position: absolute;
+  top: 34px;
+  right: 54px;
+  rotate: -12deg;
+}
+.diary-photo .thumb {
+  position: relative;
+  padding: 8px 8px 26px;
+  background: #fff;
+  border-radius: 4px;
+  rotate: -2deg;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.3);
+  overflow: visible;
+}
+.diary-photo .thumb::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 64px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: 3deg;
+  background: repeating-linear-gradient(45deg, #f7cfd8 0 7px, #fbe3e8 7px 14px);
+  opacity: 0.85;
+  z-index: 2;
+}
+:root[data-theme='night'] .diary-photo .thumb {
+  background: #f3f0ea;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hello-st,
+  .gcheck.on::after,
+  .task-row.done .check::after {
+    animation: none;
+  }
+}

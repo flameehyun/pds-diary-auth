@@ -104,3 +104,91 @@ export function Sprout({ days, size = 40 }) {
     </svg>
   );
 }
+
+// 다이어리 꾸미기 스티커 (손그림 느낌, 장식용이라 스크린리더에서 숨김)
+const STICKERS = {
+  star: (
+    <path
+      d="M24 6l4.6 11.4 12.2.9-9.4 7.8 3 11.9L24 31.5 13.6 38l3-11.9-9.4-7.8 12.2-.9z"
+      fill="#ffe08a"
+      stroke="#e0a93c"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  ),
+  heart: (
+    <path
+      d="M24 39s-14-8.4-14-18.2C10 15.4 14 12 18.3 12c2.8 0 4.6 1.5 5.7 3.3C25.1 13.5 26.9 12 29.7 12 34 12 38 15.4 38 20.8 38 30.6 24 39 24 39z"
+      fill="#ffb7c5"
+      stroke="#e07f96"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  ),
+  cloud: (
+    <path
+      d="M14 34h21a7 7 0 0 0 .6-14A10 10 0 0 0 16.4 18 8 8 0 0 0 14 34z"
+      fill="#dfeaff"
+      stroke="#8fa9d8"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  ),
+  leaf: (
+    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth="2">
+      <path d="M12 36C12 20 24 10 38 10c0 16-10 26-26 26z" fill="#c7e6c1" stroke="#76a96d" />
+      <path d="M14 34c6-8 12-13 20-18" fill="none" stroke="#76a96d" />
+    </g>
+  ),
+  sparkle: (
+    <g fill="#c9b8ff" stroke="#8f78d8" strokeWidth="1.6" strokeLinejoin="round">
+      <path d="M22 6l3 11 11 3-11 3-3 11-3-11-11-3 11-3z" />
+      <path d="M37 30l1.4 4.6L43 36l-4.6 1.4L37 42l-1.4-4.6L31 36l4.6-1.4z" />
+    </g>
+  ),
+  moon: (
+    <path
+      d="M30 8a15 15 0 1 0 10 25A12 12 0 0 1 30 8z"
+      fill="#fff1b8"
+      stroke="#d8b660"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  ),
+  flower: (
+    <g strokeWidth="1.8" strokeLinejoin="round">
+      {[0, 72, 144, 216, 288].map((r) => (
+        <ellipse key={r} cx="24" cy="14" rx="6" ry="8" fill="#ffd0dc" stroke="#e08ea4" transform={`rotate(${r} 24 24)`} />
+      ))}
+      <circle cx="24" cy="24" r="5" fill="#ffe08a" stroke="#e0a93c" />
+    </g>
+  ),
+};
+
+export function Sticker({ kind = 'star', size = 30, className = '', style }) {
+  return (
+    <svg
+      className={`sticker ${className}`}
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      focusable="false"
+      style={style}
+    >
+      {STICKERS[kind] ?? STICKERS.star}
+    </svg>
+  );
+}
+
+// 손으로 그은 물결 밑줄
+export function Squiggle({ width = 120, className = '' }) {
+  const n = Math.max(3, Math.round(width / 16));
+  let d = 'M2 6';
+  for (let i = 0; i < n; i++) d += ` q ${(width - 4) / n / 2} ${i % 2 ? 6 : -6} ${(width - 4) / n} 0`;
+  return (
+    <svg className={`squiggle ${className}`} width={width} height="12" viewBox={`0 0 ${width} 12`} aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  );
+}

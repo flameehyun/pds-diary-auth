@@ -1,7 +1,7 @@
 import * as api from '../../lib/api.js';
 import { addDays, todayKST } from '../../lib/date.js';
 import { MOODS, WEATHERS } from '../../lib/moods.js';
-import { MoodFace, WeatherIcon } from '../Doodles.jsx';
+import { MoodFace, WeatherIcon, Sticker } from '../Doodles.jsx';
 import ConditionGauge from '../ConditionGauge.jsx';
 
 const WEEK = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -19,6 +19,8 @@ export default function DayHeader({ date, setDate, entry, act, children }) {
 
   return (
     <header className="dp-head">
+      <Sticker kind="star" size={34} className="dp-st" />
+      <Sticker kind="heart" size={22} className="dp-st2" />
       <div className="dp-top">
         <div>
           <p className="dp-ym">

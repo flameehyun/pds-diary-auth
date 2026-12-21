@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import * as api from '../lib/api.js';
+import { Sticker } from './Doodles.jsx';
 
 // 이번 달 / 이번 주 목표 카드. 적고, 체크하고, 지우고, 지난 기간에 못 끝낸 목표를 가져옵니다.
 // goals: 그 기간의 목표들, prevLeft: 바로 전 기간에 못 끝낸 목표들, goals === null 이면 013 SQL 안내.
@@ -29,7 +30,8 @@ export default function GoalCard({ scope, periodStart, title, sub, goals, prevLe
     }, `${prevName}에 남은 목표 ${prevLeft.length}개를 가져왔어요.`);
 
   return (
-    <section className="hcard hgoal">
+    <section className={`hcard hgoal tape ${scope === 'month' ? 'tape-d' : 'tape-e'}`}>
+      <Sticker kind={scope === 'month' ? 'leaf' : 'sparkle'} size={26} className="corner-st goal-st" />
       <div className="hgoal-head">
         <div>
           <p className="hcard-label">{title}</p>
