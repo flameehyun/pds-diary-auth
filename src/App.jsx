@@ -44,6 +44,18 @@ const NAV = [
 ];
 
 // 처음에는 기기 설정(밝게/어둡게)을 따르고, 버튼으로 바꾸면 그 선택을 기억합니다.
+// 밝은 화면 배색. 기본(세이지)은 styles.css의 :root 값, 나머지는 data-palette로 덮어씁니다.
+const PALETTE_KEY = 'pds-palette';
+const PALETTES = [
+  ['sage', '세이지', '#3f4d45'],
+  ['sand', '모래', '#7a5a3c'],
+  ['mist', '안개', '#3e5466'],
+  ['lilac', '라벤더', '#5a4f6e'],
+  ['rose', '장미', '#7d4b52'],
+];
+const initialPalette = () => localStorage.getItem(PALETTE_KEY) ?? 'sage';
+document.documentElement.dataset.palette = initialPalette();
+
 const initialTheme = () =>
   localStorage.getItem(THEME_KEY) ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
 
@@ -117,6 +129,12 @@ function Diary({ user, view, setView }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+  const [palette, setPalette] = useState(initialPalette);
+  const pickPalette = (id) => {
+    setPalette(id);
+    localStorage.setItem(PALETTE_KEY, id);
+    document.documentElement.dataset.palette = id;
+  };
   const toggleTheme = () =>
     setTheme((t) => {
       const next = t === 'night' ? 'day' : 'night';
@@ -277,6 +295,22 @@ function Diary({ user, view, setView }) {
                 로그아웃
               </button>
             </div>
+            {theme !== 'night' && (
+              <div className="palette" role="radiogroup" aria-label="배색 고르기">
+                {PALETTES.map(([id, name, c]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={palette === id}
+                    aria-label={name}
+                    title={name}
+                    style={{ '--sw': c }}
+                    onClick={() => pickPalette(id)}
+                  />
+                ))}
+              </div>
+            )}
             <div className="theme-switch" role="group" aria-label="화면 밝기">
               {[
                 ['day', 'Light'],

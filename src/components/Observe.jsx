@@ -89,9 +89,22 @@ export function dailyValues(metric, data) {
 
 export default function Observe({ data, obs, changes, act }) {
   const today = todayKST();
-  if (!obs) return <ObserveSetup act={act} />;
+  const [redo, setRedo] = useState(false);
+  if (!obs || redo) return <ObserveSetup act={act} initial={obs} onDone={() => setRedo(false)} />;
   const m = METRICS[obs.metric];
-  return <ObserveBoard data={data} obs={obs} m={m} changes={changes} act={act} today={today} />;
+  return (
+    <>
+      {!changes.length && (
+        <p className="small muted obs-redo">
+          아직 계획 규칙을 바꾸기 전이라 설정을 다시 할 수 있어요.{' '}
+          <button className="link small" type="button" onClick={() => setRedo(true)}>
+            설정 다시 하기
+          </button>
+        </p>
+      )}
+      <ObserveBoard data={data} obs={obs} m={m} changes={changes} act={act} today={today} />
+    </>
+  );
 }
 
 function RuleList({ m }) {
@@ -115,10 +128,10 @@ function RuleList({ m }) {
   );
 }
 
-function ObserveSetup({ act }) {
+function ObserveSetup({ act, initial, onDone }) {
   const [f, setF] = useState({
-    question: '하루에 계획한 만큼 실제로 실행하나?',
-    metric: 'exec_minutes',
+    question: '하루에 계획한 할 일을 실제로 몇 개나 끝내는가?',
+    metric: 'done_tasks',
     rule_before: '하루 할 일 개수에 제한 없이 계획한다.',
     start_date: todayKST(),
   });
@@ -135,7 +148,7 @@ function ObserveSetup({ act }) {
         className="obs-form"
         onSubmit={(e) => {
           e.preventDefault();
-          act(() => api.saveObservation(f), '관찰을 시작했어요.');
+          act(() => api.saveObservation(f), initial ? '관찰 설정을 다시 저장했어요.' : '관찰을 시작했어요.').then(onDone);
         }}
       >
         <label className="field">
@@ -161,8 +174,13 @@ function ObserveSetup({ act }) {
           <input className="input" type="date" required value={f.start_date} onChange={set('start_date')} />
         </label>
         <RuleList m={m} />
-        <div>
-          <button className="btn btn-primary">이대로 관찰 시작</button>
+        <div className="row-form">
+          <button className="btn btn-primary">{initial ? '이대로 다시 시작' : '이대로 관찰 시작'}</button>
+          {initial && (
+            <button className="btn" type="button" onClick={onDone}>
+              취소
+            </button>
+          )}
         </div>
       </form>
     </section>

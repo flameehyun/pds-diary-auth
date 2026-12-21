@@ -2988,8 +2988,8 @@ details > summary {
 }
 .hmoods {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(7, minmax(0, 26px));
+  gap: 8px 10px;
   padding: 4px 0;
 }
 .hmoods span {
@@ -3177,5 +3177,185 @@ details > summary {
 @media (max-width: 560px) {
   .diary-page .task-row {
     flex-wrap: wrap;
+  }
+}
+
+/* ---- 밝은 화면 배색 고르기 ---- */
+:root[data-palette='sand']:not([data-theme='night']) {
+  --main: #7a5a3c;
+  --tint: #f1e8dc;
+  --bg: #f7f3ec;
+  --bar: #f7f3ec;
+  --soft: #f2ece2;
+  --line: #e7dfd2;
+  --logo-cover: #7a5a3c;
+}
+:root[data-palette='mist']:not([data-theme='night']) {
+  --main: #3e5466;
+  --tint: #e4eaee;
+  --bg: #f2f4f5;
+  --bar: #f2f4f5;
+  --soft: #eceff1;
+  --line: #dde3e7;
+  --card: #fdfefe;
+  --logo-cover: #3e5466;
+}
+:root[data-palette='lilac']:not([data-theme='night']) {
+  --main: #5a4f6e;
+  --tint: #ebe7f0;
+  --bg: #f5f3f6;
+  --bar: #f5f3f6;
+  --soft: #efecf2;
+  --line: #e3dfe8;
+  --logo-cover: #5a4f6e;
+}
+:root[data-palette='rose']:not([data-theme='night']) {
+  --main: #7d4b52;
+  --tint: #f2e6e6;
+  --bg: #f7f2f1;
+  --bar: #f7f2f1;
+  --soft: #f3ebea;
+  --line: #e9dfdd;
+  --logo-cover: #7d4b52;
+}
+.palette {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.palette button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--sw);
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+.palette button[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+/* ---- 로그인: 그림 표지 + 로그인 칸, 두 장 ---- */
+.auth-shell {
+  width: min(880px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 40px 80px -40px rgba(40, 30, 15, 0.4);
+}
+.auth-shell .auth-card.paper {
+  width: auto;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 56px 48px 48px;
+  justify-content: center;
+}
+.auth-art {
+  position: relative;
+  min-height: 520px;
+  background: color-mix(in srgb, var(--main) 12%, var(--bg));
+  overflow: hidden;
+}
+.auth-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.as-sun {
+  fill: color-mix(in srgb, #e9c98f 70%, var(--card));
+}
+.as-hill1 {
+  fill: color-mix(in srgb, var(--main) 28%, var(--bg));
+}
+.as-hill2 {
+  fill: color-mix(in srgb, var(--main) 48%, var(--bg));
+}
+.as-hill3 {
+  fill: color-mix(in srgb, var(--main) 75%, var(--bg));
+}
+.as-bird {
+  fill: none;
+  stroke: color-mix(in srgb, var(--main) 60%, var(--bg));
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.auth-art-text {
+  position: relative;
+  padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.auth-art .auth-date {
+  margin: 0;
+  color: var(--ink-2);
+}
+.auth-art .auth-date b {
+  font-size: 64px;
+}
+.auth-quote {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.auth-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 8px;
+}
+.auth-steps li {
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+}
+:root[data-theme='night'] .auth-art {
+  background: color-mix(in srgb, var(--main) 10%, var(--bg));
+}
+:root[data-theme='night'] .as-sun {
+  fill: #d9d4c7;
+  opacity: 0.85;
+}
+:root[data-theme='night'] .as-hill1 {
+  fill: color-mix(in srgb, var(--main) 14%, var(--bg));
+}
+:root[data-theme='night'] .as-hill2 {
+  fill: color-mix(in srgb, var(--main) 22%, var(--bg));
+}
+:root[data-theme='night'] .as-hill3 {
+  fill: color-mix(in srgb, var(--main) 32%, var(--bg));
+}
+@media (max-width: 760px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+  .auth-art {
+    min-height: 220px;
+  }
+  .auth-art-text {
+    padding: 28px 28px;
+    gap: 10px;
+  }
+  .auth-art .auth-date b {
+    font-size: 48px;
+  }
+  .auth-quote {
+    font-size: 15px;
+  }
+  .auth-shell .auth-card.paper {
+    padding: 32px 28px 36px;
   }
 }

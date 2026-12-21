@@ -59,9 +59,16 @@ export async function deleteMyAccount() {
 }
 
 // Supabase 응답에서 오류면 던지고, 아니면 data만 돌려줍니다.
+// 서버가 "끊긴 세션"(008, 401 session_revoked)이라고 하면 이 브라우저의 로그인도 지워
+// 로그인 화면으로 돌아가게 합니다(다른 기기에서 로그아웃·비밀번호 변경한 경우).
 async function run(query) {
   const { data, error } = await query;
-  if (error) throw new Error(error.message);
+  if (error) {
+    if (error.code === 'session_revoked' || /끊긴 세션/.test(error.message)) {
+      await supabase.auth.signOut({ scope: 'local' });
+    }
+    throw new Error(error.message);
+  }
   return data;
 }
 
@@ -334,9 +341,10 @@ const soft = async (query, empty) => {
 export const fetchObservation = () => soft(supabase.from('observations').select('*').maybeSingle(), null);
 export const fetchRuleChanges = () =>
   soft(supabase.from('rule_changes').select('*').order('changed_at', { ascending: true }), []);
+// 처음이면 새로 만들고, 규칙을 바꾸기 전이면 같은 줄을 고쳐 씁니다(계정당 1줄).
 export const saveObservation = (o) =>
   run(
-    supabase.from('observations').insert({
+    supabase.from('observations').upsert({
       question: o.question.trim(),
       metric: o.metric,
       rule_before: o.rule_before.trim(),
