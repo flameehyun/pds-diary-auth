@@ -3668,3 +3668,219 @@ button.cg-cell:hover {
     transition: none;
   }
 }
+
+/* =========================================================
+   파스텔 + 반투명 유리
+   배경에 배색마다 다른 파스텔 빛 번짐을 깔고, 카드·종이는 뒤가 살짝 비치게.
+   ========================================================= */
+:root {
+  --blob1: #d6e8dc;
+  --blob2: #f4e2d2;
+  --blob3: #dfe2f3;
+  --bg: #f4f5f1;
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(255, 255, 255, 0.74);
+  --glass-line: rgba(255, 255, 255, 0.75);
+  --shadow-soft: 0 1px 1px rgba(60, 50, 40, 0.03), 0 10px 30px -12px rgba(60, 50, 40, 0.16);
+  --shadow-lift: 0 2px 4px rgba(60, 50, 40, 0.04), 0 18px 40px -14px rgba(60, 50, 40, 0.24);
+}
+:root[data-palette='sand']:not([data-theme='night']) {
+  --blob1: #f3e2c8;
+  --blob2: #f6d6cc;
+  --blob3: #e3ebd5;
+  --bg: #f7f2ea;
+}
+:root[data-palette='mist']:not([data-theme='night']) {
+  --blob1: #d3e4f2;
+  --blob2: #e4def4;
+  --blob3: #d6eee8;
+  --bg: #f1f4f7;
+}
+:root[data-palette='lilac']:not([data-theme='night']) {
+  --blob1: #e4d8f4;
+  --blob2: #f4d9e6;
+  --blob3: #d8e3f4;
+  --bg: #f5f2f7;
+}
+:root[data-palette='rose']:not([data-theme='night']) {
+  --blob1: #f6d6dd;
+  --blob2: #f7e4d1;
+  --blob3: #e4dbf1;
+  --bg: #f8f2f2;
+}
+:root[data-theme='night'] {
+  --blob1: rgba(120, 150, 130, 0.18);
+  --blob2: rgba(170, 130, 110, 0.14);
+  --blob3: rgba(120, 125, 170, 0.16);
+  --glass: rgba(38, 37, 34, 0.55);
+  --glass-strong: rgba(38, 37, 34, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.07);
+  --shadow-soft: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  --shadow-lift: 0 18px 40px -14px rgba(0, 0, 0, 0.6);
+}
+
+/* 배경 빛 번짐 (화면에 고정) */
+body,
+.app,
+.auth-wrap {
+  background: var(--bg);
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: -10vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 12% 8%, var(--blob1), transparent 70%),
+    radial-gradient(34vmax 28vmax at 92% 18%, var(--blob2), transparent 70%),
+    radial-gradient(40vmax 32vmax at 70% 96%, var(--blob3), transparent 70%);
+  filter: saturate(1.05);
+}
+.app,
+.auth-wrap {
+  background: transparent;
+}
+
+/* 유리 카드 */
+.hcard,
+.diary-page,
+.card,
+.paper,
+.board,
+.auth-shell,
+.journal-entry,
+.notice-glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-soft);
+}
+.paper {
+  background-image: none;
+  border-top: 1px solid var(--glass-line);
+}
+.diary-page {
+  --dp-paper: transparent;
+  border-radius: 24px;
+}
+.hcard {
+  border-radius: 22px;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.hcard[role='link']:hover,
+.hcard[role='link']:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--glass-line);
+}
+.topbar {
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border-bottom: 1px solid var(--glass-line);
+}
+.auth-shell .auth-card.paper,
+:root[data-theme='night'] .auth-card.paper {
+  background: var(--glass-strong);
+  border: none;
+}
+.auth-art {
+  background: color-mix(in srgb, var(--main) 9%, transparent);
+}
+
+/* 작은 요소: 반투명 알약 */
+.dp-dday .dday-item,
+.ticket,
+.hstate > span:not(.hmuted),
+.cg.small,
+.dp-nav button,
+.user-btn,
+.theme-switch,
+.date-stamp {
+  background: var(--glass-strong);
+  border-color: var(--glass-line);
+}
+.dp-dday .dday-item::before,
+.dp-dday .dday-item::after,
+.ticket::before,
+.ticket::after {
+  background: var(--bg);
+}
+.dpick.on {
+  background: var(--glass-strong);
+  border-color: var(--glass-line);
+  box-shadow: 0 4px 14px -6px rgba(60, 50, 40, 0.25);
+}
+.thumb {
+  border-radius: 16px;
+}
+.thumb-gen {
+  background: color-mix(in srgb, var(--th-bg) 70%, rgba(255, 255, 255, 0.5));
+}
+:root[data-theme='night'] .thumb-gen {
+  background: color-mix(in srgb, var(--th) 18%, transparent);
+}
+.hrecord {
+  transition: transform 0.18s ease;
+}
+.hrecord:hover {
+  transform: translateY(-3px);
+}
+.hrecord:hover .thumb {
+  opacity: 1;
+  box-shadow: var(--shadow-lift);
+}
+.btn-primary {
+  border-radius: 999px;
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--main) 70%, transparent);
+}
+.nav-btn.on {
+  border-bottom-color: var(--main);
+  color: var(--ink);
+}
+.hcard-label,
+.diary-page .sec-head .h2 {
+  color: color-mix(in srgb, var(--main) 55%, var(--muted));
+}
+
+/* 유리 효과를 못 쓰는 브라우저는 조금 더 불투명하게 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: rgba(255, 255, 255, 0.86);
+  }
+  :root[data-theme='night'] {
+    --glass: rgba(38, 37, 34, 0.9);
+  }
+}
+
+/* 파스텔 더 또렷하게 */
+body::before {
+  background:
+    radial-gradient(46vmax 36vmax at 8% 4%, var(--blob1), transparent 68%),
+    radial-gradient(42vmax 34vmax at 96% 14%, var(--blob2), transparent 68%),
+    radial-gradient(50vmax 38vmax at 62% 104%, var(--blob3), transparent 68%),
+    radial-gradient(30vmax 24vmax at 30% 70%, color-mix(in srgb, var(--blob2) 60%, transparent), transparent 70%);
+  filter: saturate(1.25);
+}
+.auth-art {
+  background: linear-gradient(170deg, color-mix(in srgb, var(--blob2) 70%, transparent), color-mix(in srgb, var(--blob3) 60%, transparent));
+}
+.as-hill1 {
+  fill: color-mix(in srgb, var(--blob3) 85%, var(--main) 15%);
+}
+.as-hill2 {
+  fill: color-mix(in srgb, var(--blob1) 75%, var(--main) 25%);
+}
+.as-hill3 {
+  fill: color-mix(in srgb, var(--blob1) 45%, var(--main) 55%);
+}
+.as-sun {
+  fill: #f6d9a4;
+}
+.auth-shell .auth-card.paper {
+  background: color-mix(in srgb, var(--glass-strong) 85%, transparent);
+}
