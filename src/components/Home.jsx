@@ -5,6 +5,7 @@ import { addDays, daysBetween, dowOf, fmtMinutes, shortDate, toKstDate, todayKST
 import { conditionOf, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
 import ConditionGauge from './ConditionGauge.jsx';
+import GoalCard from './GoalCard.jsx';
 import { MoodFace, Sprout, WeatherIcon } from './Doodles.jsx';
 
 // 홈: 기록을 카드로 모아 보는 첫 화면. 카드를 누르면 해당 화면으로 갑니다.
@@ -49,6 +50,20 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
 
   const ddays = [...(data.ddays ?? [])].sort((a, b) => a.target_date.localeCompare(b.target_date));
   const obsDay = obs ? daysBetween(obs.start_date, today) + 1 : null;
+
+  // 목표: 달은 1일, 주는 월요일(서울 날짜) 기준
+  const dowMon = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const weekStart = addDays(today, -dowMon);
+  const prevWeekStart = addDays(weekStart, -7);
+  const monthStart = `${today.slice(0, 7)}-01`;
+  const prevMonthStart = `${addDays(monthStart, -1).slice(0, 7)}-01`;
+  const firstDow = (new Date(`${monthStart}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const weekNo = Math.ceil((Number(today.slice(8)) + firstDow) / 7);
+  const goalsOf = (scope, start) => (data.goals ?? []).filter((g) => g.scope === scope && g.period_start === start);
+  const leftover = (scope, prev, cur) => {
+    const have = new Set(goalsOf(scope, cur).map((g) => g.title));
+    return goalsOf(scope, prev).filter((g) => !g.done && !have.has(g.title));
+  };
 
   // 이번 달: 일기 쓴 날, 사진 남긴 날, 끝낸 할 일
   const month = today.slice(0, 7);
@@ -132,6 +147,27 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
         )}
       </section>
 
+      <GoalCard
+        scope="month"
+        periodStart={monthStart}
+        title="이번 달 목표"
+        sub={`${Number(monthStart.slice(5, 7))}월`}
+        goals={data.goals === null ? null : goalsOf('month', monthStart)}
+        prevLeft={data.goals ? leftover('month', prevMonthStart, monthStart) : []}
+        prevName="지난달"
+        act={act}
+      />
+      <GoalCard
+        scope="week"
+        periodStart={weekStart}
+        title="이번 주 목표"
+        sub={`${Number(today.slice(5, 7))}월 ${weekNo}주차`}
+        goals={data.goals === null ? null : goalsOf('week', weekStart)}
+        prevLeft={data.goals ? leftover('week', prevWeekStart, weekStart) : []}
+        prevName="지난주"
+        act={act}
+      />
+
       <section className="hcard">
         <p className="hcard-label">D-day</p>
         {ddays.length ? (
@@ -176,7 +212,7 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
         </ul>
       </section>
 
-      <section className={obs ? 'hcard' : 'hcard hcard-span2'} onClick={() => setView('journal')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('journal')}>
+      <section className="hcard" onClick={() => setView('journal')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('journal')}>
         <p className="hcard-label">최근 2주 기분</p>
         <div className="hmoods">
           {twoWeeks.map((d) => {
@@ -215,7 +251,7 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
       </section>
 
       {obs && (
-        <section className="hcard" onClick={() => setView('observe')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('observe')}>
+        <section className="hcard hcard-span2" onClick={() => setView('observe')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('observe')}>
           <p className="hcard-label">5일 관찰</p>
           <p className="hcard-num serif">{obsDay > 5 ? '끝' : `${Math.max(1, obsDay)}일차`}</p>
           <div className="hsteps" aria-hidden="true">

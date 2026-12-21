@@ -28,6 +28,7 @@ const EMPTY = {
   postpones: [],
   ddays: [],
   timeBlocks: [],
+  goals: [],
 };
 const PLAN_KEY = 'pds-selected-plan';
 const THEME_KEY = 'pds-theme';
@@ -179,6 +180,7 @@ function Diary({ user, view, setView }) {
         postpones,
         ddays,
         timeBlocks,
+        goals,
       ] = await Promise.all([
         api.fetchAllTasks(),
         api.fetchExecutions(),
@@ -191,6 +193,7 @@ function Diary({ user, view, setView }) {
         api.fetchPostpones(),
         api.fetchDdays(),
         api.fetchTimeBlocks(),
+        api.fetchGoals(),
       ]);
       setData({
         tasks,
@@ -204,6 +207,7 @@ function Diary({ user, view, setView }) {
         postpones,
         ddays,
         timeBlocks,
+        goals,
       });
       setVersion((v) => v + 1);
       setError('');

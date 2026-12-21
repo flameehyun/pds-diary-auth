@@ -4337,3 +4337,146 @@ select.input {
 .hsteps span.on {
   background: color-mix(in srgb, var(--main) 62%, var(--glass-strong));
 }
+
+/* 홈: 이번 달 · 이번 주 목표 */
+.hgoal {
+  grid-column: span 1;
+  gap: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--blob1) 55%, var(--glass-strong)), var(--glass) 70%);
+}
+.hgoal + .hgoal {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--blob2) 55%, var(--glass-strong)), var(--glass) 70%);
+}
+.hgoal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.hgoal-sub {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.hgoal-ring {
+  --p: 0;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, var(--glass-strong) 60%, transparent 61%),
+    conic-gradient(color-mix(in srgb, var(--main) 65%, var(--glass-strong)) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 7%, transparent) 0);
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.hgoal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hgoal-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 10%, transparent);
+  font-size: 14px;
+}
+.hgoal-list li.hgoal-empty {
+  border: none;
+  font-size: 13px;
+}
+.hgoal-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.hgoal-list li.done .hgoal-title {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--main) 50%, transparent);
+}
+.gcheck {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--main) 45%, var(--line));
+  background: var(--glass-strong);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s, transform 0.15s;
+}
+.gcheck.on {
+  background: color-mix(in srgb, var(--main) 70%, var(--glass-strong));
+  border-color: transparent;
+  color: #fff;
+  animation: pop 0.25s ease;
+}
+.hgoal-x {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.hgoal-list li:hover .hgoal-x,
+.hgoal-x:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .hgoal-x {
+    opacity: 0.6;
+  }
+}
+.hgoal-add {
+  display: flex;
+  gap: 6px;
+}
+.hgoal-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-size: 13px;
+}
+.hgoal-input:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--main) 50%, transparent);
+}
+.hgoal-plus {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: color-mix(in srgb, var(--main) 70%, var(--glass-strong));
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+.hgoal-plus:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.hgoal-carry {
+  align-self: flex-start;
+}

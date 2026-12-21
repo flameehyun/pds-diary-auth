@@ -307,6 +307,7 @@ export async function exportAll() {
     'keywords',
     'ddays',
     'time_blocks',
+    'goals',
   ];
   const results = await Promise.all(
     tables.map((t) =>
@@ -314,7 +315,7 @@ export async function exportAll() {
         ? fetchDdays().then((r) => r ?? [])
         : t === 'time_blocks'
           ? fetchTimeBlocks().then((r) => r ?? [])
-          : t === 'observations' || t === 'rule_changes'
+          : t === 'observations' || t === 'rule_changes' || t === 'goals'
             ? soft(supabase.from(t).select('*'), [])
             : run(supabase.from(t).select('*')),
     ),
@@ -413,3 +414,10 @@ export async function removePhoto(date) {
   const { error } = await supabase.storage.from(PHOTO_BUCKET).remove([`${uid}/${date}.jpg`]);
   if (error) throw new Error(error.message);
 }
+
+// 이번 달 · 이번 주 목표 (013_goals.sql). 표가 없으면 null을 돌려 화면이 안내를 보여 줍니다.
+export const fetchGoals = () => soft(supabase.from('goals').select('*').order('created_at', { ascending: true }), null);
+export const addGoal = (g) =>
+  run(supabase.from('goals').insert({ scope: g.scope, period_start: g.period_start, title: g.title.trim() }));
+export const setGoalDone = (id, done) => run(supabase.from('goals').update({ done }).eq('id', id));
+export const deleteGoal = (id) => run(supabase.from('goals').delete().eq('id', id));
