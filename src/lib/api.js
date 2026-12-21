@@ -46,6 +46,14 @@ export async function changePassword(password) {
 
 // 계정과 내 자료 전부 지우기 (auth.users 삭제 → 모든 표 on delete cascade)
 export async function deleteMyAccount() {
+  // 사진은 DB 밖(Storage)에 있으니 계정을 지우기 전에 내 폴더를 먼저 비웁니다.
+  try {
+    const uid = await myId();
+    const { data } = await supabase.storage.from(PHOTO_BUCKET).list(uid, { limit: 1000 });
+    if (data?.length) await supabase.storage.from(PHOTO_BUCKET).remove(data.map((f) => `${uid}/${f.name}`));
+  } catch {
+    /* 사진 기능을 켜지 않은 경우 */
+  }
   await run(supabase.rpc('delete_my_account'));
   await supabase.auth.signOut({ scope: 'local' });
 }
@@ -348,3 +356,52 @@ export const setPlanArchived = (id, archived) =>
       .update({ archived_at: archived ? new Date().toISOString() : null })
       .eq('id', id),
   );
+
+// 하루 사진 (Storage day-photos/내uid/날짜.jpg) -----------------------------
+// 012_photos.sql을 실행하기 전에는 목록이 비어 있고, 올리기는 안내 문구로 실패합니다.
+const PHOTO_BUCKET = 'day-photos';
+const myId = async () => (await supabase.auth.getSession()).data.session?.user.id;
+
+// { '2026-12-21': '서명된 주소', ... } — 1시간 동안 열 수 있는 주소
+export async function fetchPhotos() {
+  try {
+    const uid = await myId();
+    const { data, error } = await supabase.storage.from(PHOTO_BUCKET).list(uid, { limit: 1000 });
+    if (error || !data?.length) return {};
+    const paths = data.filter((f) => /^\d{4}-\d{2}-\d{2}\.jpg$/.test(f.name)).map((f) => `${uid}/${f.name}`);
+    const { data: signed } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600);
+    return Object.fromEntries((signed ?? []).filter((x) => x.signedUrl).map((x) => [x.path.slice(-14, -4), x.signedUrl]));
+  } catch {
+    return {};
+  }
+}
+
+// 긴 변 1200px JPEG로 줄여서 올립니다(용량·속도).
+async function shrink(file) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+}
+
+export async function uploadPhoto(date, file) {
+  if (!file.type.startsWith('image/')) throw new Error('사진 파일만 올릴 수 있어요.');
+  const blob = await shrink(file);
+  const uid = await myId();
+  const { error } = await supabase.storage
+    .from(PHOTO_BUCKET)
+    .upload(`${uid}/${date}.jpg`, blob, { upsert: true, contentType: 'image/jpeg' });
+  if (error) {
+    if (/bucket not found/i.test(error.message)) throw new Error('사진 저장소가 아직 없어요. 012_photos.sql을 먼저 실행해 주세요.');
+    throw new Error(error.message);
+  }
+}
+
+export async function removePhoto(date) {
+  const uid = await myId();
+  const { error } = await supabase.storage.from(PHOTO_BUCKET).remove([`${uid}/${date}.jpg`]);
+  if (error) throw new Error(error.message);
+}

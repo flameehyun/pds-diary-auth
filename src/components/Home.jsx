@@ -1,0 +1,184 @@
+import { addDays, daysBetween, dowOf, fmtMinutes, shortDate, toKstDate, todayKST } from '../lib/date.js';
+import { moodOf } from '../lib/moods.js';
+import Thumb from './Thumb.jsx';
+
+// 홈: 기록을 카드로 모아 보는 첫 화면. 카드를 누르면 해당 화면으로 갑니다.
+const dLabel = (n) => (n > 0 ? `D-${n}` : n === 0 ? 'D-DAY' : `D+${-n}`);
+const hasWriting = (e) => e && (e.one_line?.trim() || e.diary?.trim() || e.music?.trim() || e.good?.trim());
+
+export default function Home({ data, obs, photos, goDay, setView }) {
+  const today = todayKST();
+  const byDate = Object.fromEntries(data.dayEntries.map((e) => [e.entry_date, e]));
+  const todayEntry = byDate[today];
+
+  const todayTasks = data.tasks.filter((t) => t.due_date === today);
+  const doneToday = todayTasks.filter((t) => t.is_done).length;
+  const late = data.tasks.filter((t) => !t.is_done && t.due_date < today).sort((a, b) => a.due_date.localeCompare(b.due_date));
+
+  // 최근 7일 공부 시간
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const minutesOn = Object.fromEntries(week.map((d) => [d, 0]));
+  data.executions.forEach((e) => {
+    const d = toKstDate(e.started_at);
+    if (d in minutesOn) minutesOn[d] += e.actual_minutes;
+  });
+  const weekTotal = week.reduce((s, d) => s + minutesOn[d], 0);
+  const weekMax = Math.max(60, ...week.map((d) => minutesOn[d]));
+
+  // 최근 기록: 글이나 사진이 있는 날 8개
+  const recentDates = [...new Set([...data.dayEntries.filter(hasWriting).map((e) => e.entry_date), ...Object.keys(photos)])]
+    .filter((d) => d <= today)
+    .sort()
+    .reverse()
+    .slice(0, 8);
+
+  // 최근 14일 기분
+  const twoWeeks = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
+
+  const ddays = [...(data.ddays ?? [])].sort((a, b) => a.target_date.localeCompare(b.target_date));
+  const obsDay = obs ? daysBetween(obs.start_date, today) + 1 : null;
+
+  // 이번 달: 일기 쓴 날, 사진 남긴 날, 끝낸 할 일
+  const month = today.slice(0, 7);
+  const wroteDays = data.dayEntries.filter((e) => e.entry_date.startsWith(month) && hasWriting(e)).length;
+  const photoDays = Object.keys(photos).filter((d) => d.startsWith(month)).length;
+  const doneMonth = data.completions.filter((c) => !c.canceled_at && toKstDate(c.completed_at).startsWith(month)).length;
+
+  return (
+    <div className="home">
+      <section className="hcard hcard-today" onClick={() => goDay(today)} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && goDay(today)}>
+        <Thumb date={today} entry={todayEntry} photo={photos[today]} className="hcard-thumb" />
+        <div className="hcard-body">
+          <p className="hcard-label">오늘 · {dowOf(today)}요일</p>
+          <p className="hcard-big serif">{todayEntry?.one_line?.trim() || '오늘의 한 줄을 아직 안 썼어요'}</p>
+          <p className="hcard-meta">
+            할 일 {doneToday} / {todayTasks.length}
+            {todayEntry?.music?.trim() && <> · ♪ {todayEntry.music.trim()}</>}
+          </p>
+        </div>
+        <span className="hcard-go" aria-hidden="true">
+          오늘 페이지 →
+        </span>
+      </section>
+
+      <section className="hcard">
+        <p className="hcard-label">D-day</p>
+        {ddays.length ? (
+          <ul className="hlist">
+            {ddays.slice(0, 4).map((d) => (
+              <li key={d.id}>
+                <b className="hnum">{dLabel(daysBetween(today, d.target_date))}</b>
+                <span>{d.title}</span>
+                <span className="hmuted">{shortDate(d.target_date)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="hmuted">오늘 페이지에서 D-day를 더할 수 있어요.</p>
+        )}
+      </section>
+
+      <section className="hcard" onClick={() => setView('log')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('log')}>
+        <p className="hcard-label">최근 7일 공부</p>
+        <p className="hcard-num serif">{fmtMinutes(weekTotal)}</p>
+        <div className="hbars" aria-hidden="true">
+          {week.map((d) => (
+            <div key={d} className="hbar">
+              <span style={{ height: `${Math.max(3, (minutesOn[d] / weekMax) * 100)}%` }} className={d === today ? 'on' : ''} />
+              <i>{dowOf(d)}</i>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="hcard" onClick={() => setView('day')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('day')}>
+        <p className="hcard-label">밀린 할 일</p>
+        <p className="hcard-num serif">{late.length}개</p>
+        <ul className="hlist small">
+          {late.slice(0, 3).map((t) => (
+            <li key={t.id}>
+              <span className="hmuted">{shortDate(t.due_date)}</span>
+              <span className="ellipsis">{t.title}</span>
+            </li>
+          ))}
+          {!late.length && <li className="hmuted">밀린 일이 없어요.</li>}
+        </ul>
+      </section>
+
+      <section className={obs ? 'hcard' : 'hcard hcard-span2'} onClick={() => setView('journal')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('journal')}>
+        <p className="hcard-label">최근 2주 기분</p>
+        <div className="hmoods">
+          {twoWeeks.map((d) => {
+            const m = byDate[d]?.mood;
+            return (
+              <span
+                key={d}
+                title={`${shortDate(d)} ${m ? moodOf(m).name : '기록 없음'}`}
+                className={m ? 'on' : ''}
+                style={m ? { background: moodOf(m).main } : undefined}
+              />
+            );
+          })}
+        </div>
+        <p className="hmuted small">
+          {shortDate(twoWeeks[0])} – {shortDate(today)}
+        </p>
+      </section>
+
+      <section className="hcard">
+        <p className="hcard-label">{Number(month.slice(5))}월 기록</p>
+        <ul className="hstats">
+          <li>
+            <b className="serif">{wroteDays}</b>일기 쓴 날
+          </li>
+          <li>
+            <b className="serif">{photoDays}</b>사진 남긴 날
+          </li>
+          <li>
+            <b className="serif">{doneMonth}</b>끝낸 할 일
+          </li>
+        </ul>
+      </section>
+
+      {obs && (
+        <section className="hcard" onClick={() => setView('observe')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('observe')}>
+          <p className="hcard-label">5일 관찰</p>
+          <p className="hcard-num serif">{obsDay > 5 ? '끝' : `${Math.max(1, obsDay)}일차`}</p>
+          <div className="hsteps" aria-hidden="true">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <span key={n} className={n <= obsDay ? 'on' : ''} />
+            ))}
+          </div>
+          <p className="hmuted small ellipsis">{obs.question}</p>
+        </section>
+      )}
+
+      <section className="hcard hcard-wide">
+        <div className="split">
+          <p className="hcard-label">최근 기록</p>
+          <button className="link small" type="button" onClick={() => setView('journal')}>
+            일기장 전체 →
+          </button>
+        </div>
+        {recentDates.length ? (
+          <div className="hrecords">
+            {recentDates.map((d) => {
+              const e = byDate[d];
+              return (
+                <button key={d} type="button" className="hrecord" onClick={() => goDay(d)}>
+                  <Thumb date={d} entry={e} photo={photos[d]} />
+                  <span className="hrecord-date">
+                    {shortDate(d)} {dowOf(d)}
+                  </span>
+                  <span className="hrecord-text">{e?.one_line?.trim() || e?.diary?.trim() || '사진만 남긴 날'}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="hmuted">아직 남긴 기록이 없어요. 오늘 페이지에서 일기를 써 보세요.</p>
+        )}
+      </section>
+    </div>
+  );
+}

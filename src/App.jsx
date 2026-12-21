@@ -14,6 +14,7 @@ import AuthScreen from './components/AuthScreen.jsx';
 import AccountPanel from './components/AccountPanel.jsx';
 import Observe from './components/Observe.jsx';
 import Journal from './components/Journal.jsx';
+import Home from './components/Home.jsx';
 
 const EMPTY = {
   tasks: [],
@@ -33,6 +34,7 @@ const THEME_KEY = 'pds-theme';
 
 // 상단 인덱스 탭 (다이어리 옆에 붙은 색 인덱스처럼)
 const NAV = [
+  { id: 'home', label: '홈' },
   { id: 'day', label: '오늘 페이지' },
   { id: 'log', label: '공부 기록' },
   { id: 'book', label: '계획 노트' },
@@ -46,7 +48,7 @@ const initialTheme = () =>
   localStorage.getItem(THEME_KEY) ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
 
 // 화면 주소: #/day · #/book · #/history · #/account 는 로그인한 사람만, #/login · #/signup 은 누구나.
-const DATA_VIEWS = ['day', 'log', 'book', 'history', 'journal', 'observe', 'account'];
+const DATA_VIEWS = ['home', 'day', 'log', 'book', 'history', 'journal', 'observe', 'account'];
 const readRoute = () => (window.location.hash.replace(/^#\/?/, '') || 'login').split('?')[0];
 
 function useHashRoute() {
@@ -83,7 +85,7 @@ export default function App() {
 
   // 로그인 상태에서 로그인·가입 주소로 오면 오늘 페이지로, 모르는 주소도 오늘 페이지로.
   useEffect(() => {
-    if (session && !DATA_VIEWS.includes(route)) go('day');
+    if (session && !DATA_VIEWS.includes(route)) go('home');
   }, [session, route, go]);
 
   if (session === undefined) return <p className="muted auth-wait">확인 중…</p>;
@@ -96,7 +98,7 @@ export default function App() {
       />
     );
   }
-  const view = DATA_VIEWS.includes(route) ? route : 'day';
+  const view = DATA_VIEWS.includes(route) ? route : 'home';
   return <Diary key={session.user.id} user={session.user} view={view} setView={go} />;
 }
 
@@ -105,6 +107,8 @@ function Diary({ user, view, setView }) {
   const [planId, setPlanId] = useState(() => localStorage.getItem(PLAN_KEY) ?? '');
   const [data, setData] = useState(EMPTY);
   const [obsState, setObs] = useState({ obs: null, changes: [] });
+  const [photos, setPhotos] = useState({});
+  const refreshPhotos = useCallback(() => api.fetchPhotos().then(setPhotos), []);
   const [version, setVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -195,6 +199,9 @@ function Diary({ user, view, setView }) {
   useEffect(() => {
     reload();
   }, [reload, planId]);
+  useEffect(() => {
+    refreshPhotos();
+  }, [refreshPhotos]);
 
   // 화면에서 데이터를 바꾸는 모든 동작은 이 함수를 거쳐 저장 → 다시 불러오기를 합니다.
   const act = useCallback(
@@ -228,10 +235,8 @@ function Diary({ user, view, setView }) {
   );
   const mood = moodOf(entryByDate[date]?.mood);
   // 기분 색: 밤 모드에서는 밝은 쪽 색을 글자·버튼에, 어두운 쪽을 바탕에 씁니다.
-  const themeStyle =
-    theme === 'night'
-      ? { '--main': mood.glow, '--on-main': '#0f1530', '--tint': '#222c56', '--glow': 'transparent' }
-      : { '--main': mood.main, '--tint': mood.tint, '--glow': mood.glow };
+  // 차분한 한 가지 색으로 통일합니다. 기분은 작은 점·썸네일에만 씁니다.
+  const themeStyle = { '--glow': 'transparent', '--mood': theme === 'night' ? mood.glow : mood.main };
 
   const logout = async () => {
     localStorage.removeItem(PLAN_KEY);
@@ -306,7 +311,7 @@ function Diary({ user, view, setView }) {
       </header>
 
       <div className="wrap">
-        {view !== 'day' && (
+        {!['home', 'day'].includes(view) && (
           <p className="notice" role="note">
             {user.email} 계정으로 로그인했어요. 이 계정의 기록만 보이고, 다른 계정의 기록은 서버가 내주지 않아요.
           </p>
@@ -332,7 +337,7 @@ function Diary({ user, view, setView }) {
         {configured && !loading && !plan && !error && <CreatePlan act={act} onCreated={choosePlan} />}
 
         {/* 오늘 페이지는 분야와 상관없이 하루를 보므로 분야 줄을 숨깁니다. */}
-        {plan && view !== 'day' && (
+        {plan && ['log', 'book', 'history'].includes(view) && (
           <nav className="plan-tabs" aria-label="분야 고르기">
             <span className="plan-tabs-label">분야</span>
             {activePlans.map((p) => {
@@ -395,6 +400,8 @@ function Diary({ user, view, setView }) {
         {plan && (view === 'day' || view === 'log') && (
           <DayPage
             mode={view === 'day' ? 'diary' : 'log'}
+            photos={photos}
+            refreshPhotos={refreshPhotos}
             plan={plan}
             plans={plans}
             data={data}
@@ -406,9 +413,22 @@ function Diary({ user, view, setView }) {
             openBook={openBook}
           />
         )}
+        {view === 'home' && (
+          <Home
+            data={data}
+            obs={obsState.obs}
+            photos={photos}
+            setView={setView}
+            goDay={(d) => {
+              setDate(d);
+              setView('day');
+            }}
+          />
+        )}
         {view === 'journal' && (
           <Journal
             data={data}
+            photos={photos}
             goDay={(d) => {
               setDate(d);
               setView('day');

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { addDays, dayLabel, fmtMinutes, toKstDate, todayKST } from '../lib/date.js';
 import { conditionOf, MOODS, moodOf, weatherOf } from '../lib/moods.js';
+import Thumb from './Thumb.jsx';
 
 // 일기장: 지난 일기를 모아 읽고 찾기 + 기분·실행 시간 패턴
 const TEXT_KEYS = ['one_line', 'good', 'regret', 'tomorrow', 'diary', 'music'];
@@ -9,7 +10,7 @@ const DOW = ['월', '화', '수', '목', '금', '토', '일']; // 주는 월요�
 const dowMon = (d) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
 const round1 = (x) => Math.round(x * 10) / 10;
 
-export default function Journal({ data, goDay }) {
+export default function Journal({ data, photos = {}, goDay }) {
   const [q, setQ] = useState('');
   const today = todayKST();
 
@@ -58,7 +59,13 @@ export default function Journal({ data, goDay }) {
         )}
         <ol className="journal-list">
           {shown.map((e) => (
-            <JournalEntry key={e.entry_date} e={e} minutes={minutesByDate[e.entry_date] ?? 0} goDay={goDay} />
+            <JournalEntry
+              key={e.entry_date}
+              e={e}
+              photo={photos[e.entry_date]}
+              minutes={minutesByDate[e.entry_date] ?? 0}
+              goDay={goDay}
+            />
           ))}
         </ol>
       </section>
@@ -66,12 +73,15 @@ export default function Journal({ data, goDay }) {
   );
 }
 
-function JournalEntry({ e, minutes, goDay }) {
+function JournalEntry({ e, photo, minutes, goDay }) {
   const mood = e.mood ? moodOf(e.mood) : null;
   const w = weatherOf(e.weather);
   const c = conditionOf(e.condition);
   return (
     <li className="journal-entry" style={mood ? { '--jm': mood.main } : undefined}>
+      <button type="button" className="journal-thumb" onClick={() => goDay(e.entry_date)} aria-label={`${dayLabel(e.entry_date)} 페이지 열기`}>
+        <Thumb date={e.entry_date} entry={e} photo={photo} />
+      </button>
       <div className="split">
         <p className="journal-date">
           {dayLabel(e.entry_date)} <span className="muted small">{e.entry_date.slice(0, 4)}</span>

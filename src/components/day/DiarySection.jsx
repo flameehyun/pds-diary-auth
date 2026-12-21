@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as api from '../../lib/api.js';
 import { SectionHead } from '../ui.jsx';
+import Thumb from '../Thumb.jsx';
 
 // 하루 회고 틀 + 자유 일기 + 내가 고른 오늘의 추천곡. 쓰는 동안 1.2초 쉬면 자동 저장합니다.
 // 줄 종이에 쓰듯: 한 줄 → 오늘의 노래 → 자유 일기 → 짧은 회고 세 칸
@@ -16,7 +17,35 @@ const FIELDS = [
 const KEYS = ['one_line', 'good', 'regret', 'tomorrow', 'diary', 'music'];
 const pick = (e) => Object.fromEntries(KEYS.map((k) => [k, e?.[k] ?? '']));
 
-export default function DiarySection({ date, entry, onSaved }) {
+export default function DiarySection({ date, entry, photo, onPhoto, notify, onSaved }) {
+  const [busy, setBusy] = useState(false);
+  // 그날 사진: 고르면 줄여서 올리고, 썸네일·홈 카드에 쓰입니다.
+  const pickPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    try {
+      await api.uploadPhoto(date, file);
+      await onPhoto?.();
+      notify?.('사진을 올렸어요.');
+    } catch (err) {
+      notify?.(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const dropPhoto = async () => {
+    setBusy(true);
+    try {
+      await api.removePhoto(date);
+      await onPhoto?.();
+    } catch (err) {
+      notify?.(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
   const [f, setF] = useState(() => pick(entry));
   const [status, setStatus] = useState('');
   const dirty = useRef(null);
@@ -64,6 +93,21 @@ export default function DiarySection({ date, entry, onSaved }) {
         <span className="small muted diary-status" role="status">
           {status}
         </span>
+      </div>
+
+      <div className="diary-photo">
+        <Thumb date={date} entry={entry} photo={photo} />
+        <div className="diary-photo-act">
+          <label className="link small">
+            {busy ? '올리는 중…' : photo ? '사진 바꾸기' : '오늘의 사진 올리기'}
+            <input type="file" accept="image/*" hidden disabled={busy} onChange={pickPhoto} />
+          </label>
+          {photo && (
+            <button className="link small" type="button" disabled={busy} onClick={dropPhoto}>
+              사진 지우기
+            </button>
+          )}
+        </div>
       </div>
 
       {LINES.map(([k, label, ph, max]) => (

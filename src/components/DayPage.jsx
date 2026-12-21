@@ -15,7 +15,7 @@ import DiarySection from './day/DiarySection.jsx';
 //  mode 'diary' (오늘 페이지): 날짜·D-day·기분 → 오늘 할 일 → 일기. 다이어리 한 장처럼.
 //  mode 'log'   (공부 기록):  공부 요약 → 달력 | 타임테이블 → 실행 기록 → 메모 → 회고
 // 이 파일은 그날 데이터를 골라서 각 구역에 나눠 주는 일만 합니다.
-export default function DayPage({ mode = 'diary', plan, plans, data, date, setDate, entryByDate, act, notify, openBook }) {
+export default function DayPage({ mode = 'diary', photos = {}, refreshPhotos, plan, plans, data, date, setDate, entryByDate, act, notify, openBook }) {
   const entry = entryByDate[date];
   const taskById = useMemo(() => Object.fromEntries(data.tasks.map((t) => [t.id, t])), [data.tasks]);
 
@@ -68,7 +68,15 @@ export default function DayPage({ mode = 'diary', plan, plans, data, date, setDa
           notify={notify}
           openBook={openBook}
         />
-        <DiarySection key={date} date={date} entry={entry} onSaved={() => act(async () => {})} />
+        <DiarySection
+          key={date}
+          date={date}
+          entry={entry}
+          photo={photos[date]}
+          onPhoto={refreshPhotos}
+          notify={notify}
+          onSaved={() => act(async () => {})}
+        />
       </article>
     );
   }
