@@ -5305,3 +5305,61 @@ select.input {
   }
 }
 .hempty { display: flex; align-items: center; gap: 6px; list-style: none; }
+
+/* 달력: 주 목표 칸 · 달/주 목표 */
+.cal8 {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(44px, 0.9fr);
+}
+.cal-head.cal8 {
+  display: grid;
+}
+.cal-wgoal {
+  height: 42px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--main) 35%, transparent);
+  background: color-mix(in srgb, var(--blob2) 40%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.cal-wgoal.on {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--main) 55%, transparent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--blob2) 75%, var(--glass-strong));
+}
+.cal-wgoal.full {
+  background: color-mix(in srgb, #ffe08a 45%, var(--glass-strong));
+}
+.cal-wstar {
+  color: #e0a93c;
+  font-size: 11px;
+}
+.cal-goals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+.cal-goals .hcard {
+  padding: 16px 16px 14px;
+  border-radius: 18px;
+  box-shadow: none;
+}
+.cal-goals .hgoal-sub {
+  font-size: 17px;
+}
+.cal-goals .hgoal-ring {
+  width: 44px;
+  height: 44px;
+}
+@media (max-width: 720px) {
+  .cal-goals {
+    grid-template-columns: 1fr;
+  }
+}

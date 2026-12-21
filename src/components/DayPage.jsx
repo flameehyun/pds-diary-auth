@@ -87,7 +87,14 @@ export default function DayPage({ mode = 'diary', photos = {}, refreshPhotos, pl
     <div className="stack">
       <StudyBoard plan={plan} plans={plans} date={date} dayExecs={dayExecs} dayTasks={dayTasks} ddays={data.ddays} act={act} />
       <div className="day-top">
-        <Calendar date={date} setDate={setDate} recorded={recorded} entryByDate={entryByDate} />
+        <Calendar
+          date={date}
+          setDate={setDate}
+          recorded={recorded}
+          entryByDate={entryByDate}
+          goals={data.goals}
+          act={act}
+        />
         <section className="card tt-card" aria-label="타임테이블">
           <TimeTable
             date={date}
