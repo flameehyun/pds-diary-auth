@@ -2817,27 +2817,52 @@ details > summary {
   border-radius: 12px;
   background: var(--soft);
 }
-.thumb-gen .thumb-bg {
-  fill: color-mix(in srgb, var(--th-bg) 35%, var(--soft));
-}
-.thumb-gen .thumb-ink {
-  color: color-mix(in srgb, var(--th) 70%, var(--ink));
-}
-.thumb-num {
-  font-family: var(--serif);
-  font-size: 46px;
-  fill: color-mix(in srgb, var(--th) 55%, var(--ink));
+.thumb-gen {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--th-bg) 45%, var(--soft));
+  container-type: inline-size;
 }
 .thumb-mon {
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  fill: color-mix(in srgb, var(--th) 40%, var(--muted));
+  position: absolute;
+  left: 9%;
+  top: 11%;
+  font-size: clamp(9px, 7cqi, 13px);
+  letter-spacing: 0.12em;
+  color: color-mix(in srgb, var(--th) 45%, var(--muted));
 }
-:root[data-theme='night'] .thumb-gen .thumb-bg {
-  fill: color-mix(in srgb, var(--th) 18%, var(--card));
+.thumb-num {
+  position: absolute;
+  left: 8%;
+  bottom: 6%;
+  font-family: var(--serif);
+  font-size: clamp(26px, 30cqi, 64px);
+  line-height: 1;
+  color: color-mix(in srgb, var(--th) 55%, var(--ink));
+}
+.thumb-wx {
+  position: absolute;
+  right: 7%;
+  top: 8%;
+}
+.thumb-wx .doodle {
+  width: clamp(26px, 26cqi, 56px);
+  height: auto;
+}
+.thumb-face {
+  position: absolute;
+  right: 8%;
+  bottom: 10%;
+}
+.thumb-face .doodle {
+  width: clamp(16px, 15cqi, 30px);
+  height: auto;
+}
+:root[data-theme='night'] .thumb-gen {
+  background: color-mix(in srgb, var(--th) 16%, var(--card));
 }
 :root[data-theme='night'] .thumb-num {
-  fill: color-mix(in srgb, var(--th) 35%, var(--ink));
+  color: color-mix(in srgb, var(--th) 35%, var(--ink));
 }
 
 /* ---- 홈: 기록 카드 ---- */
@@ -3459,4 +3484,187 @@ button.cg-cell:hover {
 .cg.small .cg-name {
   min-width: 0;
   font-size: 12px;
+}
+
+/* =========================================================
+   손그림 요소: 기분 얼굴·날씨 그림 버튼, D-day 티켓, 체크 애니메이션, 새싹
+   ========================================================= */
+.doodle {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+}
+.dp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 28px;
+}
+.dp-meta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dp-meta-group .dp-meta-label {
+  margin: 0;
+}
+.doodle-pick {
+  display: flex;
+  gap: 4px;
+}
+.dpick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 46px;
+  padding: 6px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    opacity 0.15s,
+    background 0.15s;
+}
+.dpick span {
+  font-size: 11px;
+  color: var(--dp-soft, var(--muted));
+}
+.dpick:hover {
+  transform: translateY(-2px);
+}
+.dpick.dim {
+  opacity: 0.45;
+}
+.dpick.dim:hover {
+  opacity: 0.85;
+}
+.dpick.on {
+  background: var(--soft);
+  border-color: var(--line);
+}
+.dpick.on span {
+  color: var(--ink);
+  font-weight: 600;
+}
+.dpick.on .doodle {
+  animation: pop 0.35s ease-out;
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* D-day: 티켓 (양옆 반달 홈) */
+.dp-dday .dday-item,
+.ticket {
+  position: relative;
+  border-radius: 8px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+  background: var(--card);
+}
+.dp-dday .dday-item::before,
+.dp-dday .dday-item::after,
+.ticket::before,
+.ticket::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--dp-paper, var(--card));
+  border: 1px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.dp-dday .dday-item::before,
+.ticket::before {
+  left: -6px;
+  clip-path: inset(0 0 0 50%);
+}
+.dp-dday .dday-item::after,
+.ticket::after {
+  right: -6px;
+  clip-path: inset(0 50% 0 0);
+}
+.dp-dday .dday-item {
+  padding: 6px 6px 6px 14px;
+}
+.ticket {
+  padding: 8px 14px;
+}
+.hlist .ticket {
+  gap: 12px;
+}
+
+/* 할 일 체크: 눌렀을 때 체크가 그려지고 살짝 튀어요 */
+.check svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.25s ease-out;
+}
+.check.on svg path {
+  stroke-dashoffset: 0;
+}
+.check.on {
+  animation: pop 0.3s ease-out;
+}
+.diary-page .task-row:has(.check.on) .task-title {
+  color: var(--dp-soft);
+}
+
+/* 홈: 기분 얼굴 달력, 새싹 */
+.hmoods {
+  grid-template-columns: repeat(7, 26px);
+  gap: 8px 10px;
+}
+.hmoods span {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px dashed var(--line);
+}
+.hmoods span.on {
+  border: none;
+  opacity: 1;
+}
+.hmoods i {
+  font-style: normal;
+  font-size: 10px;
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+.hstreak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hstreak-text {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+.hstate > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dpick,
+  .dpick.on .doodle,
+  .check.on,
+  .check svg path {
+    animation: none;
+    transition: none;
+  }
 }

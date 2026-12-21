@@ -2,6 +2,7 @@ import { addDays, daysBetween, dowOf, fmtMinutes, shortDate, toKstDate, todayKST
 import { conditionOf, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
 import ConditionGauge from './ConditionGauge.jsx';
+import { MoodFace, Sprout, WeatherIcon } from './Doodles.jsx';
 
 // 홈: 기록을 카드로 모아 보는 첫 화면. 카드를 누르면 해당 화면으로 갑니다.
 const dLabel = (n) => (n > 0 ? `D-${n}` : n === 0 ? 'D-DAY' : `D+${-n}`);
@@ -43,6 +44,14 @@ export default function Home({ data, obs, photos, goDay, setView }) {
   const month = today.slice(0, 7);
   const wroteDays = data.dayEntries.filter((e) => e.entry_date.startsWith(month) && hasWriting(e)).length;
   const photoDays = Object.keys(photos).filter((d) => d.startsWith(month)).length;
+  // 연속 기록: 오늘(또는 어제)부터 거꾸로, 일기·사진·끝낸 할 일 중 하나라도 있는 날이 이어진 수
+  const activeDays = new Set([
+    ...data.dayEntries.filter(hasWriting).map((e) => e.entry_date),
+    ...Object.keys(photos),
+    ...data.completions.filter((c) => !c.canceled_at).map((c) => toKstDate(c.completed_at)),
+  ]);
+  let streak = 0;
+  for (let d = activeDays.has(today) ? today : addDays(today, -1); activeDays.has(d); d = addDays(d, -1)) streak += 1;
   const doneMonth = data.completions.filter((c) => !c.canceled_at && toKstDate(c.completed_at).startsWith(month)).length;
 
   return (
@@ -53,10 +62,14 @@ export default function Home({ data, obs, photos, goDay, setView }) {
           <p className="hcard-label">오늘 · {dowOf(today)}요일</p>
           <p className="hcard-big serif">{todayEntry?.one_line?.trim() || '오늘의 한 줄을 아직 안 썼어요'}</p>
           <p className="hstate">
-            {todayEntry?.mood && <span>{moodOf(todayEntry.mood).name}</span>}
+            {todayEntry?.mood && (
+              <span>
+                <MoodFace id={todayEntry.mood} size={20} /> {moodOf(todayEntry.mood).name}
+              </span>
+            )}
             {weatherOf(todayEntry?.weather) && (
               <span>
-                {weatherOf(todayEntry.weather).icon} {weatherOf(todayEntry.weather).name}
+                <WeatherIcon id={todayEntry.weather} size={20} /> {weatherOf(todayEntry.weather).name}
               </span>
             )}
             {conditionOf(todayEntry?.condition) && <ConditionGauge value={todayEntry.condition} small />}
@@ -79,9 +92,9 @@ export default function Home({ data, obs, photos, goDay, setView }) {
         {ddays.length ? (
           <ul className="hlist">
             {ddays.slice(0, 4).map((d) => (
-              <li key={d.id}>
+              <li key={d.id} className="ticket">
                 <b className="hnum">{dLabel(daysBetween(today, d.target_date))}</b>
-                <span>{d.title}</span>
+                <span className="ellipsis">{d.title}</span>
                 <span className="hmuted">{shortDate(d.target_date)}</span>
               </li>
             ))}
@@ -124,12 +137,9 @@ export default function Home({ data, obs, photos, goDay, setView }) {
           {twoWeeks.map((d) => {
             const m = byDate[d]?.mood;
             return (
-              <span
-                key={d}
-                title={`${shortDate(d)} ${m ? moodOf(m).name : '기록 없음'}`}
-                className={m ? 'on' : ''}
-                style={m ? { background: moodOf(m).main } : undefined}
-              />
+              <span key={d} title={`${shortDate(d)} ${m ? moodOf(m).name : '기록 없음'}`} className={m ? 'on' : ''}>
+                {m ? <MoodFace id={m} size={26} /> : <i>{Number(d.slice(8))}</i>}
+              </span>
             );
           })}
         </div>
@@ -139,7 +149,13 @@ export default function Home({ data, obs, photos, goDay, setView }) {
       </section>
 
       <section className="hcard">
-        <p className="hcard-label">{Number(month.slice(5))}월 기록</p>
+        <div className="hstreak">
+          <Sprout days={streak} size={44} />
+          <div>
+            <p className="hcard-label">{Number(month.slice(5))}월 기록</p>
+            <p className="hstreak-text">{streak ? `${streak}일째 이어서 기록 중` : '오늘 기록하면 새싹이 나요'}</p>
+          </div>
+        </div>
         <ul className="hstats">
           <li>
             <b className="serif">{wroteDays}</b>일기 쓴 날
