@@ -3884,3 +3884,456 @@ body::before {
 .auth-shell .auth-card.paper {
   background: color-mix(in srgb, var(--glass-strong) 85%, transparent);
 }
+
+/* =========================================================
+   공부 기록 · 계획 노트 · 누적 기록 — 홈·오늘 페이지와 같은 톤으로 통일
+   (반투명 유리, 둥근 알약, 작은 자간 넓은 소제목, 옅은 선)
+   ========================================================= */
+
+/* 공통: 소제목 */
+.sec-head {
+  border-bottom: none;
+  padding-bottom: 0;
+  gap: 10px;
+  align-items: baseline;
+}
+.mark {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: color-mix(in srgb, var(--sec, var(--main)) 70%, var(--muted));
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+.sec-head .h2,
+.sec-head .serif.h2 {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 400;
+}
+.sec {
+  gap: 14px;
+}
+.h3 {
+  font-weight: 500;
+}
+
+/* 공통: 종이·카드 */
+.paper {
+  padding: 32px 36px 36px;
+  border-radius: 24px;
+  gap: 32px;
+}
+.card {
+  border-radius: 20px;
+  padding: 20px 22px;
+}
+.board {
+  border-top: 1px solid var(--glass-line);
+  border-radius: 22px;
+  padding: 18px 22px;
+}
+.board-stat {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+}
+
+/* 공통: 버튼·입력칸 */
+.btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-size: 13px;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--card);
+}
+.btn-primary,
+.btn.btn-primary {
+  background: var(--main);
+  border-color: var(--main);
+  color: var(--on-main);
+}
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--main) 88%, #000);
+}
+.input {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+}
+textarea.input {
+  padding: 10px 14px;
+}
+.input:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--main) 50%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 14%, transparent);
+}
+.field {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* 공통: 칩·알약·메모 상자 */
+.chip {
+  min-height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+}
+.chip.on {
+  border: 1px solid color-mix(in srgb, var(--main) 40%, transparent);
+  background: color-mix(in srgb, var(--main) 12%, var(--glass-strong));
+  color: var(--ink);
+}
+.pill-soft {
+  background: color-mix(in srgb, var(--main) 10%, var(--glass-strong));
+  color: color-mix(in srgb, var(--main) 80%, var(--ink));
+  font-weight: 600;
+}
+.note-box {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--main) 7%, var(--glass-strong));
+  border: 1px solid var(--glass-line);
+}
+.pledge {
+  border-radius: 0;
+  background: none;
+  border: none;
+  border-left: 2px solid var(--main);
+  padding: 2px 0 2px 14px;
+  color: var(--ink-2);
+  font-family: var(--serif);
+}
+
+/* 분야 고르기 줄 */
+.plan-tabs {
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-soft);
+}
+.plan-tabs .chip,
+.plan-tabs button {
+  border-radius: 999px;
+}
+.plan-tabs-label {
+  padding-left: 6px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+/* 계획 노트: 종이 탭 → 알약 탭 */
+.book-tabs {
+  padding: 0 0 10px;
+  gap: 6px;
+}
+.book-tab {
+  top: 0;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--muted);
+  font-size: 13px;
+}
+.book-tab.on {
+  border: 1px solid color-mix(in srgb, var(--pc, var(--main)) 35%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--pc, var(--main)) 35%, transparent);
+  background: color-mix(in srgb, var(--pc, var(--main)) 12%, var(--glass-strong));
+  color: var(--ink);
+  font-weight: 600;
+}
+.book-n {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* 누적 기록: 분야 카드 */
+.hist-plan {
+  border-radius: 20px;
+  border: 1px solid var(--glass-line);
+  border-top: 1px solid var(--glass-line);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--pc) 12%, var(--glass-strong)), var(--glass) 75%);
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.18s;
+}
+.hist-plan:hover {
+  transform: translateY(-2px);
+}
+.hist-plan[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--pc) 55%, transparent),
+    var(--shadow-soft);
+}
+.hist-plan-title {
+  color: var(--ink);
+  font-weight: 600;
+}
+.hist-stat {
+  border-radius: 16px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+}
+
+/* 공부 기록: 달력 */
+.cal-day {
+  height: 42px;
+  border-radius: 12px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.cal-day:hover {
+  background: var(--glass-strong);
+}
+.cal-day.has {
+  background: color-mix(in srgb, var(--cell, var(--main)) 14%, var(--glass-strong));
+}
+.cal-day.sel {
+  border: 1.5px solid var(--main);
+  background: var(--glass-strong);
+}
+.cal-day.today {
+  text-decoration: none;
+  color: var(--main);
+}
+
+/* 공부 기록: 타임테이블 블록을 파스텔로 */
+.tt-block {
+  border-radius: 8px;
+}
+.tt-block.plan {
+  background: color-mix(in srgb, var(--bc) 12%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--bc) 45%, transparent);
+}
+.tt-block.act {
+  background: color-mix(in srgb, var(--bc) 62%, #fff);
+  color: var(--ink);
+  opacity: 1;
+}
+:root[data-theme='night'] .tt-block.act {
+  background: color-mix(in srgb, var(--bc) 55%, var(--card));
+  color: #fff;
+}
+
+/* 실행 기록 타임라인 */
+.timeline {
+  border-left: 1.5px dashed color-mix(in srgb, var(--main) 30%, transparent);
+}
+.tl-dot {
+  background: var(--main);
+  border-color: var(--bg);
+}
+
+/* 표 */
+.obs-table th,
+.obs-table td,
+.scroll-x table th,
+.scroll-x table td {
+  border-color: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.scroll-x table thead th,
+.obs-table thead th {
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: transparent;
+}
+.stat-big,
+.hist-plan-num,
+.hist-stat b,
+.hist-stat strong {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+/* 누적 기록: 잔디·막대·분야 묶음 파스텔 */
+.grass-cell {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--glass-strong));
+}
+.grass-cell.l1 {
+  background: color-mix(in srgb, var(--main) 18%, var(--glass-strong));
+}
+.grass-cell.l2 {
+  background: color-mix(in srgb, var(--main) 34%, var(--glass-strong));
+}
+.grass-cell.l3 {
+  background: color-mix(in srgb, var(--main) 52%, var(--glass-strong));
+}
+.grass-cell.l4 {
+  background: color-mix(in srgb, var(--main) 72%, var(--glass-strong));
+}
+.grass-cell.today {
+  outline: 1.5px solid var(--main);
+  outline-offset: 2px;
+}
+.bar {
+  height: 8px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.bar > span,
+.bar > div {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  opacity: 0.55;
+}
+.hist-tgroup {
+  border: 1px solid var(--glass-line);
+  border-left: 1px solid var(--glass-line);
+  border-radius: 16px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--pc) 10%, var(--glass-strong)), var(--glass) 50%);
+}
+.hist-tgroup summary {
+  font-weight: 600;
+}
+h1.serif.h1,
+.serif.h1 {
+  font-weight: 400;
+}
+
+/* 계획 노트: 계획 카드 */
+.hero {
+  padding: 28px 32px 26px;
+  border-radius: 24px;
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--pc) 12%, var(--glass-strong)), var(--glass) 60%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: var(--shadow-soft);
+  gap: 20px;
+}
+.hero::before {
+  display: none;
+}
+.hero-kicker {
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--pc) 70%, var(--muted));
+}
+.hero-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 30px;
+}
+.hero-info {
+  gap: 10px;
+  border: none;
+  overflow: visible;
+}
+.hero-info > div,
+.hero-info > .wide {
+  padding: 12px 14px;
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+  background: var(--glass-strong);
+}
+.hero-info > .wide {
+  border-top: 1px solid var(--glass-line);
+}
+.hero-info dt {
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.hero-info dd {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 17px;
+}
+.hero-bar,
+.bar-row .bar {
+  height: 8px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.hero-bar > div {
+  background: color-mix(in srgb, var(--pc, var(--main)) 55%, var(--glass-strong)) !important;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 26px;
+}
+.agg-group {
+  border-radius: 18px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+}
+.fchip {
+  min-height: 30px;
+  border: 1px solid color-mix(in srgb, var(--main) 30%, transparent);
+  background: color-mix(in srgb, var(--main) 10%, var(--glass-strong));
+}
+select.input {
+  appearance: auto;
+}
+
+/* 홈: 인사말·날씨 */
+.home-greet {
+  grid-column: 1 / -1;
+  padding: 6px 4px 2px;
+}
+.home-hello {
+  font-size: 30px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.hcard-wx {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--blob3) 60%, var(--glass-strong)), var(--glass) 70%);
+}
+.hwx-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hwx-temp {
+  font-size: 44px;
+  line-height: 1;
+  color: var(--ink);
+}
+.hwx-btn {
+  align-self: flex-start;
+  min-height: 32px;
+  font-size: 12px;
+}
+.h2 {
+  font-weight: 500;
+}
+.hcard-today {
+  grid-column: span 2;
+  grid-template-columns: 200px 1fr;
+}
+.hcard-today .hcard-go {
+  grid-column: 2;
+  justify-self: end;
+}
+@media (max-width: 860px) {
+  .hcard-today {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+  }
+}
+.hbar span.on,
+.hsteps span.on {
+  background: color-mix(in srgb, var(--main) 62%, var(--glass-strong));
+}

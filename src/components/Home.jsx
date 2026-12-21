@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import * as api from '../lib/api.js';
+import { fetchSeoulWeather } from '../lib/weather.js';
 import { addDays, daysBetween, dowOf, fmtMinutes, shortDate, toKstDate, todayKST } from '../lib/date.js';
 import { conditionOf, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
@@ -8,8 +11,15 @@ import { MoodFace, Sprout, WeatherIcon } from './Doodles.jsx';
 const dLabel = (n) => (n > 0 ? `D-${n}` : n === 0 ? 'D-DAY' : `D+${-n}`);
 const hasWriting = (e) => e && (e.one_line?.trim() || e.diary?.trim() || e.music?.trim() || e.good?.trim());
 
-export default function Home({ data, obs, photos, goDay, setView }) {
+export default function Home({ data, obs, photos, goDay, setView, act }) {
   const today = todayKST();
+  const [wx, setWx] = useState(null); // null 불러오는 중, false 실패
+  useEffect(() => {
+    fetchSeoulWeather().then(setWx, () => setWx(false));
+  }, []);
+  const hour = Number(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', hourCycle: 'h23' }));
+  const greet =
+    hour >= 5 && hour < 11 ? '좋은 아침이에요' : hour < 17 && hour >= 11 ? '좋은 오후예요' : hour < 22 && hour >= 17 ? '좋은 저녁이에요' : '늦은 밤이에요';
   const byDate = Object.fromEntries(data.dayEntries.map((e) => [e.entry_date, e]));
   const todayEntry = byDate[today];
 
@@ -56,6 +66,13 @@ export default function Home({ data, obs, photos, goDay, setView }) {
 
   return (
     <div className="home">
+      <header className="home-greet">
+        <p className="home-hello serif">{greet}</p>
+        <p className="hmuted">
+          {Number(today.slice(5, 7))}월 {Number(today.slice(8))}일 {dowOf(today)}요일 · 오늘도 한 줄 남겨 볼까요?
+        </p>
+      </header>
+
       <section className="hcard hcard-today" onClick={() => goDay(today)} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && goDay(today)}>
         <Thumb date={today} entry={todayEntry} photo={photos[today]} className="hcard-thumb" />
         <div className="hcard-body">
@@ -85,6 +102,34 @@ export default function Home({ data, obs, photos, goDay, setView }) {
         <span className="hcard-go" aria-hidden="true">
           오늘 페이지 →
         </span>
+      </section>
+
+      <section className="hcard hcard-wx">
+        <p className="hcard-label">서울 날씨</p>
+        {wx ? (
+          <>
+            <div className="hwx-main">
+              <WeatherIcon id={wx.id} size={64} />
+              <p className="hwx-temp serif">{wx.temp}°</p>
+            </div>
+            <p className="hmuted">
+              {weatherOf(wx.id)?.name} · 체감 {wx.feels}°
+              <br />
+              최고 {wx.max}° · 최저 {wx.min}° · 비 올 확률 {wx.rain}%
+            </p>
+            {act && todayEntry?.weather !== wx.id && (
+              <button
+                className="btn hwx-btn"
+                type="button"
+                onClick={() => act(() => api.upsertDayEntry({ entry_date: today, weather: wx.id }), '오늘 날씨를 기록했어요.')}
+              >
+                오늘 날씨로 기록하기
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="hmuted">{wx === false ? '날씨를 불러오지 못했어요.' : '날씨를 불러오는 중…'}</p>
+        )}
       </section>
 
       <section className="hcard">
