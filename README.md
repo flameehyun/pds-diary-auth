@@ -65,7 +65,7 @@ Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니�
 1. **Supabase 프로젝트 만들기**: supabase.com에서 새 프로젝트를 만들어요(지역은 Northeast Asia (Seoul) 추천).
 2. **DB 만들기**: 대시보드 → SQL Editor에서 `supabase/schema.sql` → `002`~`006` 순서로 Run.
 3. **로그인 설정**: Authentication → Sign In / Providers → Email에서 Confirm email을 끄고, 최소 비밀번호 길이를 8로.
-4. **내 계정 가입 후 인증 SQL**: 앱에서 가입한 뒤(계정 하나만 있을 때) `007` → `008` → `009` → `010` → `011` → `012` 순서로 Run.
+4. **내 계정 가입 후 인증 SQL**: 앱에서 가입한 뒤(계정 하나만 있을 때) `007` → `008` → `009` → `010` → `011` → `012` → `013` 순서로 Run.
 5. **키 넣기**: `.env.example`을 `.env.local`로 복사하고, Project Settings → API의 URL과 **anon(publishable) 키**를 넣어요.
    **service_role(secret) 키는 어디에도 넣지 않아요.**
 6. **실행**
