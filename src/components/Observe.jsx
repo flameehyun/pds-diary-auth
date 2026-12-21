@@ -62,6 +62,7 @@ export function dailyValues(metric, data) {
       });
   } else {
     const seen = new Set();
+    const taskById = new Map((data.tasks ?? []).map((t) => [t.id, t]));
     data.completions
       .filter((c) => !c.canceled_at)
       .forEach((c) => {
@@ -74,6 +75,8 @@ export function dailyValues(metric, data) {
         g.n++;
         g.first = Math.min(g.first, Date.parse(c.completed_at));
         g.parts.push(1);
+        const t = taskById.get(c.task_id);
+        (g.names ??= []).push(t ? `T-${t.no} ${t.title}` : '지운 할 일');
       });
     byDate.forEach((g) => {
       if (g.value > m.limit) {
@@ -81,6 +84,7 @@ export function dailyValues(metric, data) {
         g.value = 0;
         g.n = 0;
         g.parts = [];
+        g.names = [];
       }
     });
   }
@@ -333,7 +337,9 @@ function RowWithChange({ r, m, change }) {
         </td>
         <td>{r.day ? `${r.day}일차` : ''}</td>
         <td>{g && g.n > 0 ? g.value : <span className="muted">기록 없음</span>}</td>
-        <td className="small muted">{g?.parts.length ? g.parts.join(' + ') : ''}</td>
+        <td className="small muted">
+          {g?.names?.length ? g.names.join(' · ') : g?.parts.length ? g.parts.join(' + ') : ''}
+        </td>
         <td className="small muted">{notes.join(' · ')}</td>
       </tr>
     </>
