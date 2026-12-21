@@ -56,6 +56,17 @@ const PALETTES = [
 ];
 const initialPalette = () => localStorage.getItem(PALETTE_KEY) ?? 'sage';
 document.documentElement.dataset.palette = initialPalette();
+// 어두운 화면 배색. 기본(밤하늘 네이비)은 styles.css, 나머지는 data-night로 덮어씁니다.
+const NIGHT_KEY = 'pds-night';
+const NIGHTS = [
+  ['navy', '밤하늘', '#3a4f9e'],
+  ['dawn', '새벽 보라', '#6b4f9e'],
+  ['aurora', '오로라', '#2f7a78'],
+  ['dusk', '노을', '#9e5a6b'],
+  ['ink', '먹', '#5a5f6e'],
+];
+const initialNight = () => localStorage.getItem(NIGHT_KEY) ?? 'navy';
+document.documentElement.dataset.night = initialNight();
 
 const initialTheme = () =>
   localStorage.getItem(THEME_KEY) ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
@@ -131,6 +142,12 @@ function Diary({ user, view, setView }) {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
   const [palette, setPalette] = useState(initialPalette);
+  const [night, setNight] = useState(initialNight);
+  const pickNight = (id) => {
+    setNight(id);
+    localStorage.setItem(NIGHT_KEY, id);
+    document.documentElement.dataset.night = id;
+  };
   const pickPalette = (id) => {
     setPalette(id);
     localStorage.setItem(PALETTE_KEY, id);
@@ -299,22 +316,23 @@ function Diary({ user, view, setView }) {
                 로그아웃
               </button>
             </div>
-            {theme !== 'night' && (
-              <div className="palette" role="radiogroup" aria-label="배색 고르기">
-                {PALETTES.map(([id, name, c]) => (
+            <div className="palette" role="radiogroup" aria-label={theme === 'night' ? '어두운 화면 배색 고르기' : '배색 고르기'}>
+              {(theme === 'night' ? NIGHTS : PALETTES).map(([id, name, c]) => {
+                const on = theme === 'night' ? night === id : palette === id;
+                return (
                   <button
                     key={id}
                     type="button"
                     role="radio"
-                    aria-checked={palette === id}
+                    aria-checked={on}
                     aria-label={name}
                     title={name}
                     style={{ '--sw': c }}
-                    onClick={() => pickPalette(id)}
+                    onClick={() => (theme === 'night' ? pickNight(id) : pickPalette(id))}
                   />
-                ))}
-              </div>
-            )}
+                );
+              })}
+            </div>
             <div className="theme-switch" role="group" aria-label="화면 밝기">
               {[
                 ['day', 'Light'],

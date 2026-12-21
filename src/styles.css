@@ -4630,3 +4630,77 @@ select.input {
 :root[data-theme='night'] .gcheck.on {
   color: #0e1430;
 }
+
+/* 어두운 화면 배색: 새벽 보라 · 오로라 · 노을 · 먹 (기본은 밤하늘 네이비) */
+:root[data-theme='night'][data-night='dawn'] {
+  --bg: #1a1430;
+  --blob1: rgba(160, 110, 230, 0.26);
+  --blob2: rgba(220, 130, 190, 0.18);
+  --blob3: rgba(110, 120, 230, 0.2);
+  --glass: rgba(42, 30, 72, 0.5);
+  --glass-strong: rgba(48, 36, 82, 0.7);
+  --glass-line: rgba(210, 180, 255, 0.12);
+  --card: #261d46;
+  --soft: #2f2555;
+  --line: rgba(210, 180, 255, 0.14);
+  --ink-2: #d6cdec;
+  --muted: #a598c8;
+  --main: #c4a8ff;
+  --on-main: #1a1430;
+}
+:root[data-theme='night'][data-night='aurora'] {
+  --bg: #0c1c22;
+  --blob1: rgba(70, 200, 160, 0.22);
+  --blob2: rgba(90, 150, 230, 0.2);
+  --blob3: rgba(140, 220, 200, 0.14);
+  --glass: rgba(20, 44, 52, 0.5);
+  --glass-strong: rgba(24, 52, 62, 0.7);
+  --glass-line: rgba(160, 240, 220, 0.12);
+  --card: #15303a;
+  --soft: #1c3a44;
+  --line: rgba(160, 240, 220, 0.14);
+  --ink-2: #c6e2dc;
+  --muted: #8fb5ae;
+  --main: #86e0c4;
+  --on-main: #0c1c22;
+}
+:root[data-theme='night'][data-night='dusk'] {
+  --bg: #1f1420;
+  --blob1: rgba(240, 140, 120, 0.2);
+  --blob2: rgba(200, 110, 170, 0.2);
+  --blob3: rgba(250, 190, 130, 0.12);
+  --glass: rgba(56, 32, 50, 0.5);
+  --glass-strong: rgba(64, 38, 58, 0.7);
+  --glass-line: rgba(255, 200, 190, 0.12);
+  --card: #34202f;
+  --soft: #3e2838;
+  --line: rgba(255, 200, 190, 0.14);
+  --ink-2: #ecd2d2;
+  --muted: #c09aa4;
+  --main: #ffb0a0;
+  --on-main: #1f1420;
+}
+:root[data-theme='night'][data-night='ink'] {
+  --bg: #141416;
+  --blob1: rgba(150, 150, 170, 0.12);
+  --blob2: rgba(120, 120, 140, 0.1);
+  --blob3: rgba(170, 170, 190, 0.08);
+  --glass: rgba(34, 34, 38, 0.55);
+  --glass-strong: rgba(40, 40, 45, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.08);
+  --card: #222226;
+  --soft: #2a2a2f;
+  --line: rgba(255, 255, 255, 0.1);
+  --ink-2: #cfcfd6;
+  --muted: #9a9aa6;
+  --main: #c9cbd6;
+  --on-main: #141416;
+}
+/* 먹·노을은 별을 덜 */
+:root[data-theme='night'][data-night='ink'] body::after,
+:root[data-theme='night'][data-night='dusk'] body::after {
+  opacity: 0.4;
+}
+:root[data-theme='night'] .palette button {
+  border-color: var(--bg);
+}
