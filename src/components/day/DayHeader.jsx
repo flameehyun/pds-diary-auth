@@ -50,8 +50,9 @@ export default function DayHeader({ date, setDate, entry, act, children }) {
       {children}
 
       <div className="dp-meta">
+        <span className="dp-meta-label">기분</span>
         <ChipGroup
-          label="이날 기분 (페이지 색이 바뀌어요)"
+          label="이날 기분"
           items={MOODS}
           value={entry?.mood}
           onPick={toggleField('mood')}
@@ -62,7 +63,9 @@ export default function DayHeader({ date, setDate, entry, act, children }) {
             </>
           )}
         />
+        <span className="dp-meta-label">날씨</span>
         <ChipGroup label="이날 날씨" items={WEATHERS} value={entry?.weather} onPick={toggleField('weather')} renderItem={iconChip} />
+        <span className="dp-meta-label">컨디션</span>
         <ChipGroup
           label="이날 컨디션"
           items={CONDITIONS}

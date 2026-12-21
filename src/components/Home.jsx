@@ -1,5 +1,5 @@
 import { addDays, daysBetween, dowOf, fmtMinutes, shortDate, toKstDate, todayKST } from '../lib/date.js';
-import { moodOf } from '../lib/moods.js';
+import { conditionOf, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
 
 // 홈: 기록을 카드로 모아 보는 첫 화면. 카드를 누르면 해당 화면으로 갑니다.
@@ -51,6 +51,22 @@ export default function Home({ data, obs, photos, goDay, setView }) {
         <div className="hcard-body">
           <p className="hcard-label">오늘 · {dowOf(today)}요일</p>
           <p className="hcard-big serif">{todayEntry?.one_line?.trim() || '오늘의 한 줄을 아직 안 썼어요'}</p>
+          <p className="hstate">
+            {todayEntry?.mood && <span>{moodOf(todayEntry.mood).name}</span>}
+            {weatherOf(todayEntry?.weather) && (
+              <span>
+                {weatherOf(todayEntry.weather).icon} {weatherOf(todayEntry.weather).name}
+              </span>
+            )}
+            {conditionOf(todayEntry?.condition) && (
+              <span>
+                {conditionOf(todayEntry.condition).icon} 컨디션 {conditionOf(todayEntry.condition).name}
+              </span>
+            )}
+            {!todayEntry?.mood && !todayEntry?.weather && !todayEntry?.condition && (
+              <span className="hmuted">오늘 기분·날씨·컨디션을 아직 안 골랐어요</span>
+            )}
+          </p>
           <p className="hcard-meta">
             할 일 {doneToday} / {todayTasks.length}
             {todayEntry?.music?.trim() && <> · ♪ {todayEntry.music.trim()}</>}
