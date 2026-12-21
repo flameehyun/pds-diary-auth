@@ -48,7 +48,9 @@ export default function DayPage({ mode = 'diary', photos = {}, refreshPhotos, pl
   const stats = {
     minutes: dayExecs.reduce((s, e) => s + e.actual_minutes, 0),
     blocks: dayExecs.filter((e) => e.blocker).length,
-    done: data.completions.filter((c) => !c.canceled_at && toKstDate(c.completed_at) === date).length,
+    done: data.completions.filter(
+      (c) => !c.canceled_at && toKstDate(c.completed_at) === date && data.tasks.some((t) => t.id === c.task_id),
+    ).length,
   };
   const review = data.reviews.find((r) => r.plan_id === plan.id && r.review_date === date);
 

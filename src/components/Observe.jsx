@@ -17,7 +17,7 @@ export const METRICS = {
   done_tasks: {
     name: '하루 끝낸 할 일 수',
     unit: '개',
-    calc: '그날(서울 시간, 완료 시각 기준) 완료 처리한 할 일 수(완료 취소한 것은 뺌)',
+    calc: '그날(서울 시간, 완료 시각 기준) 완료 처리한 할 일 수(완료 취소한 것과 지운 할 일은 뺌)',
     dup: '같은 할 일이 같은 날 여러 번 완료로 남아 있으면 1개로 셉니다.',
     outlier: '하루 30개를 넘으면 이상값으로 보고 그날 값을 합계에서 뺍니다(화면에 표시).',
     limit: 30,
@@ -64,7 +64,7 @@ export function dailyValues(metric, data) {
     const seen = new Set();
     const taskById = new Map((data.tasks ?? []).map((t) => [t.id, t]));
     data.completions
-      .filter((c) => !c.canceled_at)
+      .filter((c) => !c.canceled_at && taskById.has(c.task_id))
       .forEach((c) => {
         const d = toKstDate(c.completed_at);
         const g = get(d);
@@ -76,7 +76,7 @@ export function dailyValues(metric, data) {
         g.first = Math.min(g.first, Date.parse(c.completed_at));
         g.parts.push(1);
         const t = taskById.get(c.task_id);
-        (g.names ??= []).push(t ? `T-${t.no} ${t.title}` : '지운 할 일');
+        (g.names ??= []).push(`T-${t.no} ${t.title}`);
       });
     byDate.forEach((g) => {
       if (g.value > m.limit) {
