@@ -6,6 +6,7 @@ import { conditionOf, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
 import ConditionGauge from './ConditionGauge.jsx';
 import GoalCard from './GoalCard.jsx';
+import { DayClose, MyLinks } from './HomeExtras.jsx';
 import { MoodFace, Sprout, Squiggle, Sticker, WeatherIcon } from './Doodles.jsx';
 
 // 홈: 기록을 카드로 모아 보는 첫 화면. 카드를 누르면 해당 화면으로 갑니다.
@@ -152,6 +153,8 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
         )}
       </section>
 
+      {act && (hour >= 20 || hour < 4) && <DayClose today={today} entry={todayEntry} act={act} />}
+
       <GoalCard
         scope="month"
         periodStart={monthStart}
@@ -214,7 +217,11 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
               <span className="ellipsis">{t.title}</span>
             </li>
           ))}
-          {!late.length && <li className="hmuted">밀린 일이 없어요.</li>}
+          {!late.length && (
+            <li className="hmuted hempty">
+              <Sticker kind="leaf" size={22} /> 밀린 일이 없어요. 잘하고 있어요!
+            </li>
+          )}
         </ul>
       </section>
 
@@ -269,6 +276,8 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
           <p className="hmuted small ellipsis">{obs.question}</p>
         </section>
       )}
+
+      <MyLinks />
 
       <section className="hcard hcard-wide tape tape-c">
         <Sticker kind="flower" size={34} className="corner-st" />

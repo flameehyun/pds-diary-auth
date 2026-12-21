@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { addDays, dayLabel, fmtMinutes, toKstDate, todayKST } from '../lib/date.js';
 import { conditionOf, MOODS, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
+import { Sticker } from './Doodles.jsx';
 
 // 일기장: 지난 일기를 모아 읽고 찾기 + 기분·실행 시간 패턴
 const TEXT_KEYS = ['one_line', 'good', 'regret', 'tomorrow', 'diary', 'music'];
@@ -50,7 +51,10 @@ export default function Journal({ data, photos = {}, goDay }) {
           />
         </div>
         {!entries.length && (
-          <p className="muted">아직 쓴 일기가 없어요. 오늘 페이지 맨 아래 "오늘의 일기"에 적어 보세요.</p>
+          <div className="empty-doodle">
+            <Sticker kind="flower" size={48} />
+            <p className="muted">아직 쓴 일기가 없어요. 오늘 페이지의 "오늘의 일기"에 첫 장을 적어 보세요.</p>
+          </div>
         )}
         {needle && (
           <p className="small muted">

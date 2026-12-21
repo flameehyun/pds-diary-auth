@@ -14,6 +14,7 @@ import AuthScreen from './components/AuthScreen.jsx';
 import AccountPanel from './components/AccountPanel.jsx';
 import Observe from './components/Observe.jsx';
 import Journal from './components/Journal.jsx';
+import FloatTools from './components/FloatTools.jsx';
 import Home from './components/Home.jsx';
 
 const EMPTY = {
@@ -35,13 +36,13 @@ const THEME_KEY = 'pds-theme';
 
 // 상단 인덱스 탭 (다이어리 옆에 붙은 색 인덱스처럼)
 const NAV = [
-  { id: 'home', label: '홈' },
-  { id: 'day', label: '오늘 페이지' },
-  { id: 'log', label: '공부 기록' },
-  { id: 'book', label: '계획 노트' },
-  { id: 'history', label: '누적 기록' },
-  { id: 'journal', label: '일기장' },
-  { id: 'observe', label: '5일 관찰' },
+  { id: 'home', label: '홈', short: '홈', d: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' },
+  { id: 'day', label: '오늘 페이지', short: '오늘', d: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4' },
+  { id: 'log', label: '공부 기록', short: '공부', d: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2' },
+  { id: 'book', label: '계획 노트', short: '노트', d: 'M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM9 9h6M9 13h6' },
+  { id: 'history', label: '누적 기록', short: '누적', d: 'M5 20V10M10 20V5M15 20v-7M20 20v-11' },
+  { id: 'journal', label: '일기장', short: '일기', d: 'M12 20s-7-4.3-7-9.5A3.5 3.5 0 0 1 12 8a3.5 3.5 0 0 1 7 2.5C19 15.7 12 20 12 20z' },
+  { id: 'observe', label: '5일 관찰', short: '관찰', d: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' },
 ];
 
 // 처음에는 기기 설정(밝게/어둡게)을 따르고, 버튼으로 바꾸면 그 선택을 기억합니다.
@@ -453,6 +454,7 @@ function Diary({ user, view, setView }) {
           />
         )}
 
+        <div key={view} className="view-in">
         {plan && (view === 'day' || view === 'log') && (
           <DayPage
             mode={view === 'day' ? 'diary' : 'log'}
@@ -520,11 +522,30 @@ function Diary({ user, view, setView }) {
           />
         )}
 
+        </div>
+
         <footer className="foot">
           <SeoulClock />
           <p>시각은 UTC로 저장해 서울 시간으로 표시하고, 시간 값은 모두 분 단위 정수입니다.</p>
         </footer>
       </div>
+      <FloatTools plan={plan} data={data} act={act} />
+      <nav className="bottom-tabs" aria-label="화면 고르기 (아래)">
+        {NAV.map(({ id, short, d }) => (
+          <button
+            key={id}
+            type="button"
+            className={view === id ? 'btab on' : 'btab'}
+            aria-current={view === id ? 'page' : undefined}
+            onClick={() => (id === 'book' ? openBook(null) : setView(id))}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>{short}</span>
+          </button>
+        ))}
+      </nav>
       {toast && (
         <div className="toast" role="status">
           {toast}
