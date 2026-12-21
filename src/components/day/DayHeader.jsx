@@ -1,7 +1,8 @@
 import * as api from '../../lib/api.js';
 import { addDays, todayKST } from '../../lib/date.js';
-import { CONDITIONS, MOODS, WEATHERS } from '../../lib/moods.js';
+import { MOODS, WEATHERS } from '../../lib/moods.js';
 import { ChipGroup } from '../ui.jsx';
+import ConditionGauge from '../ConditionGauge.jsx';
 
 const WEEK = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 
@@ -66,13 +67,7 @@ export default function DayHeader({ date, setDate, entry, act, children }) {
         <span className="dp-meta-label">날씨</span>
         <ChipGroup label="이날 날씨" items={WEATHERS} value={entry?.weather} onPick={toggleField('weather')} renderItem={iconChip} />
         <span className="dp-meta-label">컨디션</span>
-        <ChipGroup
-          label="이날 컨디션"
-          items={CONDITIONS}
-          value={entry?.condition}
-          onPick={toggleField('condition')}
-          renderItem={iconChip}
-        />
+        <ConditionGauge value={entry?.condition} onPick={toggleField('condition')} />
       </div>
     </header>
   );

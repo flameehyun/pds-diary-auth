@@ -1,6 +1,7 @@
 import { addDays, daysBetween, dowOf, fmtMinutes, shortDate, toKstDate, todayKST } from '../lib/date.js';
 import { conditionOf, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
+import ConditionGauge from './ConditionGauge.jsx';
 
 // 홈: 기록을 카드로 모아 보는 첫 화면. 카드를 누르면 해당 화면으로 갑니다.
 const dLabel = (n) => (n > 0 ? `D-${n}` : n === 0 ? 'D-DAY' : `D+${-n}`);
@@ -58,11 +59,7 @@ export default function Home({ data, obs, photos, goDay, setView }) {
                 {weatherOf(todayEntry.weather).icon} {weatherOf(todayEntry.weather).name}
               </span>
             )}
-            {conditionOf(todayEntry?.condition) && (
-              <span>
-                {conditionOf(todayEntry.condition).icon} 컨디션 {conditionOf(todayEntry.condition).name}
-              </span>
-            )}
+            {conditionOf(todayEntry?.condition) && <ConditionGauge value={todayEntry.condition} small />}
             {!todayEntry?.mood && !todayEntry?.weather && !todayEntry?.condition && (
               <span className="hmuted">오늘 기분·날씨·컨디션을 아직 안 골랐어요</span>
             )}
