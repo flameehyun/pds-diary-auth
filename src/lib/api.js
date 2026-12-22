@@ -308,6 +308,9 @@ export async function exportAll() {
     'ddays',
     'time_blocks',
     'goals',
+    'habits',
+    'habit_checks',
+    'task_rules',
   ];
   const results = await Promise.all(
     tables.map((t) =>
@@ -315,7 +318,7 @@ export async function exportAll() {
         ? fetchDdays().then((r) => r ?? [])
         : t === 'time_blocks'
           ? fetchTimeBlocks().then((r) => r ?? [])
-          : t === 'observations' || t === 'rule_changes' || t === 'goals'
+          : ['observations', 'rule_changes', 'goals', 'habits', 'habit_checks', 'task_rules'].includes(t)
             ? soft(supabase.from(t).select('*'), [])
             : run(supabase.from(t).select('*')),
     ),
@@ -422,3 +425,62 @@ export const addGoal = (g) =>
   run(supabase.from('goals').insert({ scope: g.scope, period_start: g.period_start, title: g.title.trim() }));
 export const setGoalDone = (id, done) => run(supabase.from('goals').update({ done }).eq('id', id));
 export const deleteGoal = (id) => run(supabase.from('goals').delete().eq('id', id));
+
+// 습관 트래커 · 반복 할 일 (014_habits_repeat.sql). 표가 없으면 null → 화면이 SQL 안내를 보여 줍니다.
+export const fetchHabits = () =>
+  soft(supabase.from('habits').select('*').is('archived_at', null).order('created_at', { ascending: true }), null);
+export const fetchHabitChecks = (since) =>
+  soft(supabase.from('habit_checks').select('habit_id,check_date').gte('check_date', since), []);
+export const addHabit = (title, color) => run(supabase.from('habits').insert({ title: title.trim(), color }));
+export const archiveHabit = (id) =>
+  run(supabase.from('habits').update({ archived_at: new Date().toISOString() }).eq('id', id));
+export const setHabitCheck = (habitId, date, on) =>
+  on
+    ? run(supabase.from('habit_checks').upsert({ habit_id: habitId, check_date: date }, { onConflict: 'habit_id,check_date' }))
+    : run(supabase.from('habit_checks').delete().eq('habit_id', habitId).eq('check_date', date));
+
+export const fetchTaskRules = () => soft(supabase.from('task_rules').select('*').order('created_at', { ascending: true }), null);
+export const addTaskRule = (r) =>
+  run(
+    supabase.from('task_rules').insert({
+      plan_id: r.plan_id,
+      title: r.title.trim(),
+      weekdays: r.weekdays,
+      priority: r.priority,
+      estimated_minutes: Number(r.estimated_minutes),
+    }),
+  );
+export const deleteTaskRule = (id) => run(supabase.from('task_rules').delete().eq('id', id));
+
+// 오늘부터 7일 안에서, 규칙 요일인데 아직 만들지 않은 할 일을 만듭니다.
+// 지운 할 일도 '만든 적 있음'으로 보아 다시 만들지 않습니다. 만든 개수를 돌려줍니다.
+export async function generateRuleTasks(rules, today) {
+  if (!rules?.length) return 0;
+  const made = await soft(supabase.from('tasks').select('rule_id,due_date').not('rule_id', 'is', null).gte('due_date', today), []);
+  const have = new Set(made.map((t) => `${t.rule_id}|${t.due_date}`));
+  const rows = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(`${today}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + i);
+    const date = d.toISOString().slice(0, 10);
+    const dow = d.getUTCDay();
+    rules.forEach((r) => {
+      if (date < r.start_date || !r.weekdays.includes(dow) || have.has(`${r.id}|${date}`)) return;
+      rows.push({
+        plan_id: r.plan_id,
+        title: r.title,
+        due_date: date,
+        priority: r.priority,
+        tags: ['반복'],
+        estimated_minutes: r.estimated_minutes,
+        rule_id: r.id,
+      });
+    });
+  }
+  let n = 0;
+  for (const row of rows) {
+    const { error } = await supabase.from('tasks').insert(row);
+    if (!error) n++; // 이미 있으면(23505) 건너뜀
+  }
+  return n;
+}

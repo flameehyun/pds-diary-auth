@@ -6068,3 +6068,520 @@ select.input {
     min-height: 150px;
   }
 }
+
+/* 습관 트래커 */
+.hhabit {
+  gap: 12px;
+}
+.hhabit-sum {
+  margin: 2px 0 0;
+  font-size: 20px;
+  color: var(--ink);
+}
+.hhabit-all {
+  font-size: 14px;
+  color: var(--main);
+}
+.hhabit-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.hhabit-nav > button:not(.link) {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.hhabit-nav > button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.hhabit-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hhabit-row {
+  display: grid;
+  grid-template-columns: 34px minmax(90px, 150px) 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.hhabit-today {
+  width: 34px;
+  height: 34px;
+  border: 2px dashed color-mix(in srgb, var(--hc) 80%, var(--ink-2) 20%);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--hc) 18%, transparent);
+  color: #3a3550;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.hhabit-today:hover {
+  transform: scale(1.06);
+}
+.hhabit-today.on {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--hc) 70%, #000 12%);
+  background: var(--hc);
+  animation: hpop 0.35s ease;
+}
+@keyframes hpop {
+  50% { transform: scale(1.18); }
+}
+.hhabit-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.hhabit-name b {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hhabit-name i {
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.hhabit-grid {
+  display: grid;
+  grid-template-columns: repeat(31, minmax(9px, 1fr));
+  gap: 3px;
+  min-width: 0;
+}
+.hhabit-grid button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--soft) 90%, transparent);
+  cursor: pointer;
+}
+.hhabit-grid button.on {
+  background: var(--hc);
+}
+.hhabit-grid button.now {
+  outline: 1.5px solid var(--ink-2);
+  outline-offset: 1px;
+}
+.hhabit-grid button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.hhabit-del {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: var(--soft);
+  color: #c25a6a;
+  cursor: pointer;
+}
+.hhabit-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hhabit-add .hgoal-input {
+  flex: 1;
+}
+.hhabit-colors {
+  display: inline-flex;
+  gap: 4px;
+}
+.hhabit-colors button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--hc);
+  cursor: pointer;
+}
+.hhabit-colors button[aria-checked='true'] {
+  border-color: var(--ink-2);
+}
+@media (max-width: 720px) {
+  .hhabit-row {
+    grid-template-columns: 34px 1fr auto;
+  }
+  .hhabit-grid {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(16, 1fr);
+  }
+}
+
+/* 반복 할 일 */
+.repeat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 18px;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+}
+.repeat-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.repeat-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--line);
+}
+.repeat-dow {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.repeat-dow.on {
+  border-color: var(--main);
+  background: var(--main);
+  color: var(--on-main);
+  font-weight: 600;
+}
+.repeat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.repeat-row select {
+  width: auto;
+}
+.repeat-min {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.repeat-min .input {
+  width: 80px;
+}
+.repeat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.repeat-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--soft) 70%, transparent);
+}
+.repeat-list li .link {
+  margin-left: auto;
+}
+.repeat-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--main) 14%, transparent);
+  color: var(--main);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 오늘의 질문 */
+.diary-q {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 6px 0 10px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--blob3) 45%, transparent), color-mix(in srgb, var(--blob1) 35%, transparent));
+  border: 1px solid var(--glass-line);
+}
+.diary-q .sticker {
+  position: static;
+}
+.diary-q-k {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.diary-q-text {
+  flex: 1 1 220px;
+  font-size: 16px;
+  color: var(--ink);
+}
+.diary-q-use {
+  font-weight: 600;
+}
+
+/* 주간 리포트 */
+.hreport {
+  gap: 12px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--blob3) 40%, var(--glass-strong)), var(--glass) 60%, color-mix(in srgb, var(--blob1) 30%, var(--glass)));
+}
+.hreport-title {
+  margin: 2px 0 0;
+  font-size: 22px;
+  color: var(--ink);
+}
+.hreport-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.hreport-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+}
+.hreport-grid span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.hreport-grid b {
+  font-size: 22px;
+  color: var(--ink);
+}
+.hreport-grid i {
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.hreport-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+.hreport-week > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 120px;
+  justify-content: flex-end;
+}
+.hreport-bar {
+  width: 60%;
+  max-width: 34px;
+  height: max(6px, calc(var(--h) * 0.62));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--main) 35%, var(--soft));
+}
+.hreport-week .now .hreport-bar {
+  background: var(--main);
+}
+.hreport-week i {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hreport-nomood {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--line);
+}
+@media (max-width: 720px) {
+  .hreport-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* 통합 검색 */
+.srch-btn svg {
+  color: var(--ink-2);
+}
+.srch-back {
+  align-items: start;
+  padding-top: 12vh;
+}
+.srch-box {
+  width: min(600px, 100%);
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--glass-line);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--card) 95%, transparent);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+  animation: deco-pop 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.srch-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.srch-in input {
+  flex: 1;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  outline: none;
+}
+.srch-in kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: inherit;
+}
+.srch-count {
+  margin: 0;
+  padding: 10px 18px 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.srch-list {
+  margin: 0;
+  padding: 6px 8px 10px;
+  list-style: none;
+  overflow-y: auto;
+}
+.srch-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.srch-list button.on {
+  background: color-mix(in srgb, var(--main) 10%, var(--soft));
+}
+.srch-kind {
+  flex: none;
+  min-width: 52px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--main) 12%, transparent);
+  color: var(--main);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.srch-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.srch-main b {
+  font-weight: 500;
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.srch-main i {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+.srch-main mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: #ffe08a;
+  color: inherit;
+}
+.srch-tip {
+  margin: 0;
+  padding: 14px 18px 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* 알림 설정 */
+.notify {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.notify .h4 {
+  margin: 0;
+  font-size: 20px;
+}
+.notify-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.notify-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notify-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--soft) 70%, transparent);
+}
+.notify-list label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+}
+.notify-list label i {
+  grid-column: 2;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+.notify-time {
+  width: 110px;
+}
+.notify-note {
+  margin: 0;
+}
+
+/* 빈칸은 뒤 카드가 채우게 */
+.home {
+  grid-auto-flow: row dense;
+}

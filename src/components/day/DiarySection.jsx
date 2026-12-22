@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import * as api from '../../lib/api.js';
 import { SectionHead } from '../ui.jsx';
 import Thumb from '../Thumb.jsx';
+import { questionOf } from '../../lib/questions.js';
+import { Sticker } from '../Doodles.jsx';
 
 // 하루 회고 틀 + 자유 일기 + 내가 고른 오늘의 추천곡. 쓰는 동안 1.2초 쉬면 자동 저장합니다.
 // 줄 종이에 쓰듯: 한 줄 → 오늘의 노래 → 자유 일기 → 짧은 회고 세 칸
@@ -77,6 +79,22 @@ export default function DiarySection({ date, entry, photo, onPhoto, notify, onSa
     [date],
   );
 
+  // 오늘의 질문: 누르면 일기 맨 아래에 "Q. 질문"을 붙여 바로 이어 쓰게 합니다.
+  const [qOff, setQOff] = useState(0);
+  const question = questionOf(date, qOff);
+  const freeRef = useRef(null);
+  const writeWithQuestion = () => {
+    const add = `${f.diary && !f.diary.endsWith("\n") ? "\n\n" : ""}Q. ${question}\n`;
+    set("diary")({ target: { value: f.diary + add } });
+    requestAnimationFrame(() => {
+      const t = freeRef.current;
+      if (t) {
+        t.focus();
+        t.selectionStart = t.selectionEnd = t.value.length;
+      }
+    });
+  };
+
   const set = (k) => (e) => {
     const v = e.target.value;
     setF((x) => ({ ...x, [k]: v }));
@@ -124,7 +142,20 @@ export default function DiarySection({ date, entry, photo, onPhoto, notify, onSa
         </label>
       ))}
 
+      <div className="diary-q">
+        <Sticker kind="sparkle" size={22} />
+        <span className="diary-q-k">오늘의 질문</span>
+        <span className="diary-q-text serif">{question}</span>
+        <button type="button" className="link small" onClick={() => setQOff((n) => n + 1)}>
+          다른 질문
+        </button>
+        <button type="button" className="chip diary-q-use" onClick={writeWithQuestion}>
+          이 질문으로 쓰기
+        </button>
+      </div>
+
       <textarea
+        ref={freeRef}
         className="diary-free"
         aria-label="자유 일기"
         rows={10}

@@ -18,6 +18,8 @@ import FloatTools from './components/FloatTools.jsx';
 import Home from './components/Home.jsx';
 import { Sticker, setStickerMood, useStickerTheme } from './components/Doodles.jsx';
 import DecoPanel from './components/DecoPanel.jsx';
+import SearchPanel from './components/SearchPanel.jsx';
+import { useReminders } from './components/Reminders.jsx';
 
 const EMPTY = {
   tasks: [],
@@ -32,8 +34,16 @@ const EMPTY = {
   ddays: [],
   timeBlocks: [],
   goals: [],
+  habits: [],
+  habitChecks: [],
+  taskRules: [],
 };
 const PLAN_KEY = 'pds-selected-plan';
+const addDaysISO = (d, n) => {
+  const x = new Date(`${d}T00:00:00Z`);
+  x.setUTCDate(x.getUTCDate() + n);
+  return x.toISOString().slice(0, 10);
+};
 const THEME_KEY = 'pds-theme';
 
 // 상단 인덱스 탭 (다이어리 옆에 붙은 색 인덱스처럼)
@@ -163,6 +173,20 @@ function Diary({ user, view, setView }) {
       return next;
     });
   const [decoOpen, setDecoOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  useReminders(data);
+  // 어디서든 Ctrl+K(⌘K) 또는 / 로 검색 열기 (글 쓰는 중에는 / 무시)
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+      if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [date, setDate] = useState(todayKST());
   const [showExport, setShowExport] = useState(false);
   const [addingPlan, setAddingPlan] = useState(false);
@@ -177,6 +201,7 @@ function Diary({ user, view, setView }) {
     toastTimer.current = window.setTimeout(() => setToast(''), 3500);
   }, []);
 
+  const genDayRef = useRef('');
   const reload = useCallback(async () => {
     if (!configured) return;
     try {
@@ -202,6 +227,9 @@ function Diary({ user, view, setView }) {
         ddays,
         timeBlocks,
         goals,
+        habits,
+        habitChecks,
+        taskRules,
       ] = await Promise.all([
         api.fetchAllTasks(),
         api.fetchExecutions(),
@@ -215,7 +243,16 @@ function Diary({ user, view, setView }) {
         api.fetchDdays(),
         api.fetchTimeBlocks(),
         api.fetchGoals(),
+        api.fetchHabits(),
+        api.fetchHabitChecks(addDaysISO(todayKST(), -120)),
+        api.fetchTaskRules(),
       ]);
+      // 반복 할 일: 날짜나 규칙이 바뀌었을 때만, 앞으로 7일치를 만들어 두고 다시 불러옵니다.
+      const genKey = `${todayKST()}|${(taskRules ?? []).map((r) => r.id).join(",")}`;
+      if (taskRules?.length && genDayRef.current !== genKey) {
+        genDayRef.current = genKey;
+        if ((await api.generateRuleTasks(taskRules, todayKST())) > 0) return reload();
+      }
       setData({
         tasks,
         executions,
@@ -229,6 +266,9 @@ function Diary({ user, view, setView }) {
         ddays,
         timeBlocks,
         goals,
+        habits,
+        habitChecks,
+        taskRules,
       });
       setVersion((v) => v + 1);
       setError('');
@@ -326,6 +366,27 @@ function Diary({ user, view, setView }) {
                 로그아웃
               </button>
             </div>
+            {view !== 'login' && view !== 'signup' && (
+              <button type="button" className="deco-btn srch-btn" onClick={() => setSearchOpen(true)} title="통합 검색 (Ctrl+K)" aria-label="검색">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.2" />
+                  <path d="M16.5 16.5L21 21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+                <span className="deco-label">검색</span>
+              </button>
+            )}
+            {searchOpen && (
+              <SearchPanel
+                data={data}
+                plans={plans}
+                onClose={() => setSearchOpen(false)}
+                goView={setView}
+                goDay={(d) => {
+                  setDate(d);
+                  setView('day');
+                }}
+              />
+            )}
             <button type="button" className="deco-btn" onClick={() => setDecoOpen(true)} aria-haspopup="dialog" title="테마 설정: 밝기·배색·스티커">
               <span className="deco-sw" style={{ '--sw': (theme === 'night' ? NIGHTS.find(([id]) => id === night) : PALETTES.find(([id]) => id === palette))?.[2] }} />
               <Sticker kind="star" size={16} />

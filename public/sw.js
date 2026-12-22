@@ -30,3 +30,14 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(e.request).then((r) => r || caches.match('/'))),
   );
 });
+
+// 알림을 누르면 열려 있는 앱 창으로, 없으면 새로 엽니다.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+      const c = cs.find((x) => x.url.startsWith(self.location.origin));
+      return c ? c.focus() : self.clients.openWindow('/');
+    }),
+  );
+});

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import * as api from '../lib/api.js';
 import { addDays, todayKST } from '../lib/date.js';
 import { Sticker } from './Doodles.jsx';
+import { NotifySettings } from './Reminders.jsx';
 
-// 화면 오른쪽 아래 둥근 + 버튼: 빠른 추가 · 집중 타이머 · 명상 타이머
+// 화면 오른쪽 아래 둥근 + 버튼: 빠른 추가 · 집중 타이머 · 명상 타이머 · 알림 설정
 export default function FloatTools({ plan, data, act }) {
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState(null); // 'add' | 'focus' | 'calm'
@@ -31,6 +32,9 @@ export default function FloatTools({ plan, data, act }) {
             <button role="menuitem" type="button" onClick={() => pick('calm')}>
               <Sticker kind="moon" size={22} /> 명상 타이머
             </button>
+            <button role="menuitem" type="button" onClick={() => pick('notify')}>
+              <Sticker kind="sparkle" size={22} /> 알림 설정
+            </button>
           </div>
         )}
         <button
@@ -52,6 +56,7 @@ export default function FloatTools({ plan, data, act }) {
             {panel === 'add' && <QuickAdd plan={plan} act={act} done={() => setPanel(null)} />}
             {panel === 'focus' && <FocusTimer plan={plan} data={data} act={act} />}
             {panel === 'calm' && <CalmTimer />}
+            {panel === 'notify' && <NotifySettings data={data} />}
           </div>
         </div>
       )}

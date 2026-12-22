@@ -5,6 +5,8 @@ const KEY = 'pds-home-v1';
 
 export const CARDS = {
   today: '오늘',
+  habits: '습관 트래커',
+  report: '주간 리포트',
   wx: '서울 날씨',
   dayclose: '하루 마무리',
   mgoal: '이번 달 목표',
@@ -29,12 +31,12 @@ const VIEWS = [
 ];
 const c = (id, size = 1) => ({ id, size });
 const DEFAULTS = {
-  day: [c('today', 2), c('wx'), c('dayclose', 3), c('wgoal'), c('late'), c('dday')],
-  week: [c('wgoal'), c('study', 2), c('mood', 2), c('late'), c('dday'), c('obs')],
-  month: [c('mgoal'), c('month'), c('mood'), c('retro', 3)],
+  day: [c('today', 2), c('wx'), c('dayclose', 3), c('habits', 3), c('wgoal'), c('late'), c('dday')],
+  week: [c('report', 3), c('wgoal'), c('study', 2), c('habits', 3), c('mood', 2), c('late'), c('dday'), c('obs')],
+  month: [c('mgoal'), c('month'), c('mood'), c('habits', 3), c('retro', 3)],
   all: [
-    c('today', 2), c('wx'), c('dayclose', 3), c('mgoal'), c('wgoal'), c('dday'), c('study'), c('late'),
-    c('mood'), c('month'), c('obs'), c('links'), c('retro', 3),
+    c('today', 2), c('wx'), c('dayclose', 3), c('habits', 3), c('mgoal'), c('wgoal'), c('dday'), c('study'), c('late'),
+    c('mood'), c('month'), c('obs'), c('links'), c('report', 3), c('retro', 3),
   ],
 };
 
@@ -100,7 +102,7 @@ export default function HomeBoard({ blocks }) {
           <div className="htray-chips">
             {hidden.length ? (
               hidden.map((id) => (
-                <button key={id} type="button" className="htray-chip" onClick={() => setLayout([...layout, c(id, id === 'retro' ? 3 : 1)])}>
+                <button key={id} type="button" className="htray-chip" onClick={() => setLayout([...layout, c(id, ['retro', 'habits', 'report'].includes(id) ? 3 : 1)])}>
                   + {CARDS[id]}
                 </button>
               ))

@@ -7,6 +7,7 @@ import { PrioBadge } from './ui.jsx';
 import PlanHero from './plan/PlanHero.jsx';
 import PlanSummary from './plan/PlanSummary.jsx';
 import TasksTab from './plan/TasksTab.jsx';
+import RepeatTab from './plan/RepeatTab.jsx';
 import { NO_FILTER, useTaskFilters } from './plan/useTaskFilters.js';
 
 export default function PlanBook({ plan, plans, data, version, act, notify, focus, setFocus, goDay }) {
@@ -81,6 +82,7 @@ export default function PlanBook({ plan, plans, data, version, act, notify, focu
 
   const TABS = [
     { id: 'tasks', label: '할 일', n: planTasks.length },
+    { id: 'repeat', label: '반복', n: (data.taskRules ?? []).filter((r) => r.plan_id === plan.id).length },
     { id: 'execs', label: '실행 기록', n: execs.length },
     { id: 'keywords', label: '키워드', n: data.keywords.length },
     { id: 'history', label: '계획 이력', n: data.revisions.length },
@@ -124,6 +126,8 @@ export default function PlanBook({ plan, plans, data, version, act, notify, focu
               tf={tf}
             />
           )}
+
+          {tab === 'repeat' && <RepeatTab plan={plan} rules={data.taskRules} act={act} />}
 
           {tab === 'execs' && (
             <>
