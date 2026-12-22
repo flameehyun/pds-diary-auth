@@ -3,6 +3,9 @@
 계획(Plan) → 실행(Do) → 회고(See)를 하루 한 페이지로 기록하는 다이어리입니다.
 Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니다.
 
+- **배포 주소:** https://pds-diary-auth.vercel.app
+- **소스 코드:** https://github.com/flameehyun/pds-diary-auth
+
 > T06 최종 제출(commit 9eb8056, https://pds-diary-xi.vercel.app/)을 이어 받아 로그인과 계정별 접근 제어를 붙였습니다.
 > 첫 화면은 로그인 화면이고, 기록은 로그인한 계정의 것만 보입니다.
 

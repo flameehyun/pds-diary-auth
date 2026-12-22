@@ -16,6 +16,7 @@ import Observe from './components/Observe.jsx';
 import Journal from './components/Journal.jsx';
 import FloatTools from './components/FloatTools.jsx';
 import Home from './components/Home.jsx';
+import { STICKER_THEMES, Sticker, setStickerMood, setStickerTheme, useStickerTheme } from './components/Doodles.jsx';
 
 const EMPTY = {
   tasks: [],
@@ -274,6 +275,10 @@ function Diary({ user, view, setView }) {
     [data.dayEntries],
   );
   const mood = moodOf(entryByDate[date]?.mood);
+  // 스티커 '기분 따라'는 오늘(서울) 고른 기분을 봅니다.
+  const todayMood = entryByDate[todayKST()]?.mood ?? null;
+  useEffect(() => setStickerMood(todayMood), [todayMood]);
+  const stickerTheme = useStickerTheme();
   // 기분 색: 밤 모드에서는 밝은 쪽 색을 글자·버튼에, 어두운 쪽을 바탕에 씁니다.
   // 차분한 한 가지 색으로 통일합니다. 기분은 작은 점·썸네일에만 씁니다.
   const themeStyle = { '--glow': 'transparent', '--mood': theme === 'night' ? mood.glow : mood.main };
@@ -336,6 +341,29 @@ function Diary({ user, view, setView }) {
                 );
               })}
             </div>
+            <details className="st-pick">
+              <summary title="스티커 테마">
+                <Sticker kind="flower" size={18} />
+                <span>{STICKER_THEMES.find(([id]) => id === stickerTheme)?.[1] ?? '스티커'}</span>
+              </summary>
+              <div className="st-menu" role="radiogroup" aria-label="스티커 테마 고르기">
+                {STICKER_THEMES.map(([id, name]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={stickerTheme === id}
+                    onClick={(e) => {
+                      setStickerTheme(id);
+                      e.currentTarget.closest('details').open = false;
+                    }}
+                  >
+                    {name}
+                    {id === 'mood' && <i>오늘 기분에 맞춰요</i>}
+                  </button>
+                ))}
+              </div>
+            </details>
             <div className="theme-switch" role="group" aria-label="화면 밝기">
               {[
                 ['day', 'Light'],

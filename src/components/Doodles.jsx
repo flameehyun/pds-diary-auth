@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { moodOf } from '../lib/moods.js';
 
 // 손그림 느낌의 작은 그림들: 기분 얼굴, 날씨 아이콘, 새싹.
@@ -165,7 +166,58 @@ const STICKERS = {
   ),
 };
 
-export function Sticker({ kind = 'star', size = 30, className = '', style }) {
+// 스티커 테마: 고른 테마(또는 오늘 기분)에 따라 같은 자리의 스티커 모양을 바꿉니다.
+const STICKER_KEY = 'pds-sticker';
+export const STICKER_THEMES = [
+  ['cute', '아기자기'],
+  ['mood', '기분 따라'],
+  ['flower', '꽃밭'],
+  ['night', '별밤'],
+  ['sky', '구름'],
+  ['soft', '하트'],
+  ['none', '없음'],
+];
+const SETS = {
+  flower: { star: 'flower', heart: 'flower', cloud: 'leaf', sparkle: 'flower', moon: 'leaf', leaf: 'leaf', flower: 'flower' },
+  night: { star: 'star', heart: 'star', cloud: 'moon', sparkle: 'sparkle', moon: 'moon', leaf: 'sparkle', flower: 'star' },
+  sky: { star: 'cloud', heart: 'cloud', cloud: 'cloud', sparkle: 'moon', moon: 'moon', leaf: 'cloud', flower: 'moon' },
+  soft: { star: 'heart', heart: 'heart', cloud: 'cloud', sparkle: 'heart', moon: 'cloud', leaf: 'heart', flower: 'heart' },
+};
+// 기분 → 스티커 세트 (상쾌 꽃, 차분 구름, 집중 별, 지침 하트)
+const MOOD_SET = { clear: 'flower', calm: 'sky', focus: 'night', tired: 'soft' };
+let stTheme = localStorage.getItem(STICKER_KEY) ?? 'cute';
+let stMood = null;
+const stSubs = new Set();
+const stEmit = () => stSubs.forEach((f) => f());
+document.documentElement.dataset.sticker = stTheme;
+export function setStickerTheme(id) {
+  stTheme = id;
+  localStorage.setItem(STICKER_KEY, id);
+  document.documentElement.dataset.sticker = id;
+  stEmit();
+}
+export function setStickerMood(mood) {
+  if (stMood === (mood ?? null)) return;
+  stMood = mood ?? null;
+  stEmit();
+}
+export function useStickerTheme() {
+  return useSyncExternalStore(
+    (f) => (stSubs.add(f), () => stSubs.delete(f)),
+    () => stTheme,
+  );
+}
+function useStickerSet() {
+  return useSyncExternalStore(
+    (f) => (stSubs.add(f), () => stSubs.delete(f)),
+    () => (stTheme === 'mood' ? (MOOD_SET[stMood] ?? 'cute') : stTheme),
+  );
+}
+
+export function Sticker({ kind: base = 'star', size = 30, className = '', style }) {
+  const set = useStickerSet();
+  if (set === 'none') return null;
+  const kind = SETS[set]?.[base] ?? base;
   return (
     <svg
       className={`sticker ${className}`}
