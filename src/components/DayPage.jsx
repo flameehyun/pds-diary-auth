@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { toKstDate, todayKST } from '../lib/date.js';
+import { addDays, toKstDate, todayKST } from '../lib/date.js';
 import StudyBoard from './StudyBoard.jsx';
 import TimeTable from './TimeTable.jsx';
 import { prioRank } from './ui.jsx';
@@ -41,6 +41,11 @@ export default function DayPage({ mode = 'diary', photos = {}, refreshPhotos, pl
         a.due_date.localeCompare(b.due_date) ||
         a.no - b.no,
     );
+  // 다가오는 할 일: 이날 다음 7일 안에 마감인, 안 끝낸 일
+  const weekEnd = addDays(date, 7);
+  const upcoming = data.tasks
+    .filter((t) => !t.is_done && t.due_date > date && t.due_date <= weekEnd)
+    .sort((a, b) => a.due_date.localeCompare(b.due_date) || prioRank(a.priority) - prioRank(b.priority));
   const dayExecs = data.executions
     .filter((e) => toKstDate(e.started_at) === date && taskById[e.task_id])
     .sort((a, b) => a.started_at.localeCompare(b.started_at));
@@ -68,6 +73,7 @@ export default function DayPage({ mode = 'diary', photos = {}, refreshPhotos, pl
           plans={plans}
           reviews={data.reviews}
           dayTasks={dayTasks}
+          upcoming={upcoming}
           act={act}
           notify={notify}
           openBook={openBook}

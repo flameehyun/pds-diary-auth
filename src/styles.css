@@ -7268,3 +7268,62 @@ body:has(.stk-drawer) .fab-wrap {
   font-size: 12px;
   color: var(--muted);
 }
+
+/* 오늘 할 일 칸: 흰 반투명 바탕으로 일기와 구분(도트 무늬 가림) */
+.diary-page .sec.dp-plan {
+  padding: 20px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: 0 8px 24px -16px rgba(60, 50, 80, 0.25);
+  backdrop-filter: blur(4px);
+}
+:root[data-theme='night'] .diary-page .sec.dp-plan {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+}
+.dp-up {
+  margin: 12px 0 6px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.dp-up-k {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.dp-up ul {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-up li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+  min-width: 0;
+}
+.dp-up-d {
+  flex: none;
+  width: 64px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dp-up-p {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.dp-up-t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

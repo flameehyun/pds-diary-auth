@@ -35,7 +35,12 @@ export function TaskForm({ planId, plans, initial, defaultDue, act, onDone }) {
     const body = { ...f, tags: toTags(f.tags) };
     const ok = initial
       ? await act(() => api.updateTask(initial.id, { ...body, plan_id: pid }), '할 일을 고쳤어요.')
-      : await act(() => api.createTask(pid, body), '할 일을 적었어요.');
+      : await act(
+          () => api.createTask(pid, body),
+          defaultDue && body.due_date !== defaultDue
+            ? `할 일을 적었어요. 마감일(${body.due_date.slice(5).replace('-', '.')})에 보이고, 그 전엔 '다가오는 할 일'에 있어요.`
+            : '할 일을 적었어요.',
+        );
     if (ok !== undefined) onDone?.();
     if (!initial) setF({ ...f, title: '', tags: '' });
   };
