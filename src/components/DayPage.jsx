@@ -10,6 +10,7 @@ import NoteSection from './day/NoteSection.jsx';
 import PlanSection from './day/PlanSection.jsx';
 import SeeSection from './day/SeeSection.jsx';
 import DiarySection from './day/DiarySection.jsx';
+import StickerLayer from './day/StickerLayer.jsx';
 
 // 하루 한 장. 같은 날 데이터를 두 화면에 나눠 보여 줍니다.
 //  mode 'diary' (오늘 페이지): 날짜·D-day·기분 → 오늘 할 일 → 일기. 다이어리 한 장처럼.
@@ -57,6 +58,7 @@ export default function DayPage({ mode = 'diary', photos = {}, refreshPhotos, pl
   if (mode === 'diary') {
     return (
       <article className="diary-page">
+        <StickerLayer key={date} date={date} entry={entry} notify={notify} />
         <DayHeader date={date} setDate={setDate} entry={entry} act={act}>
           <StudyBoard compact plan={plan} plans={plans} date={date} dayExecs={dayExecs} dayTasks={dayTasks} ddays={data.ddays} act={act} />
         </DayHeader>

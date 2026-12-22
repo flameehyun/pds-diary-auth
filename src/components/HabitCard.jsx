@@ -24,7 +24,10 @@ export default function HabitCard({ habits, checks, act }) {
   const m = Number(month.slice(5, 7));
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const dates = Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
-  const has = new Set((checks ?? []).map((c) => `${c.habit_id}|${c.check_date}`));
+  const base = new Set((checks ?? []).map((c) => `${c.habit_id}|${c.check_date}`));
+  // 누르면 화면부터 바로 바꾸고(낙관적 반영), 저장이 끝나면 서버 값으로 맞춥니다. 실패하면 되돌려요.
+  const [over, setOver] = useState({});
+  const has = { has: (k) => (k in over ? over[k] : base.has(k)) };
   const shiftMonth = (n) => {
     const d = new Date(Date.UTC(y, m - 1 + n, 1));
     setMonth(d.toISOString().slice(0, 7));
@@ -34,7 +37,17 @@ export default function HabitCard({ habits, checks, act }) {
     for (let d = has.has(`${id}|${today}`) ? today : addDays(today, -1); has.has(`${id}|${d}`); d = addDays(d, -1)) n++;
     return n;
   };
-  const toggle = (h, d) => act(() => api.setHabitCheck(h.id, d, !has.has(`${h.id}|${d}`)));
+  const toggle = (h, d) => {
+    const k = `${h.id}|${d}`;
+    const next = !has.has(k);
+    setOver((o) => ({ ...o, [k]: next }));
+    act(() => api.setHabitCheck(h.id, d, next)).then(() =>
+      setOver((o) => {
+        const { [k]: _done, ...rest } = o;
+        return rest;
+      }),
+    );
+  };
   const doneToday = (habits ?? []).filter((h) => has.has(`${h.id}|${today}`)).length;
 
   if (habits === null) {

@@ -321,6 +321,8 @@ const STICKERS = {
   ),
 };
 
+export const STICKER_KINDS = Object.keys(STICKERS);
+
 // 스티커 테마: 고른 테마(또는 오늘 기분)에 따라 같은 자리의 스티커 모양을 바꿉니다.
 const STICKER_KEY = 'pds-sticker';
 export const STICKER_THEMES = [
