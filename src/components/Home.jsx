@@ -11,6 +11,7 @@ import HomeBoard from './HomeBoard.jsx';
 import HabitCard from './HabitCard.jsx';
 import WeekReport from './WeekReport.jsx';
 import InsightCard from './InsightCard.jsx';
+import StartGuide from './StartGuide.jsx';
 import { MoodFace, Sprout, Squiggle, Sticker, WeatherIcon } from './Doodles.jsx';
 
 // 홈: 기록을 카드로 모아 보는 첫 화면. 카드를 누르면 해당 화면으로 갑니다.
@@ -379,6 +380,7 @@ export default function Home({ data, obs, photos, goDay, setView, act, plans = [
         </p>
       </header>
 
+      <StartGuide data={data} today={today} goDay={goDay} setView={setView} />
       <HomeBoard blocks={blocks} />
     </div>
   );

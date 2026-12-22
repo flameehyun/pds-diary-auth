@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import * as api from '../lib/api.js';
+import Landing from './Landing.jsx';
 
 // 로그인 · 가입 화면. 로그인하지 않으면 어떤 주소로 들어와도 이 화면만 보입니다.
 // 비밀번호는 state에만 잠깐 두고 Supabase Auth로 보낸 뒤 바로 비웁니다(저장·로그 없음).
@@ -164,6 +165,7 @@ export default function AuthScreen({ mode, setMode, wanted }) {
           </button>
         </form>
       </div>
+      <Landing />
     </main>
   );
 }
