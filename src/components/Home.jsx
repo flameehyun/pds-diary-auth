@@ -293,7 +293,7 @@ export default function Home({ data, obs, photos, goDay, setView, act, plans = [
       </section>
 
       {obs && (
-        <section className="hcard hcard-span2" onClick={() => setView('observe')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('observe')}>
+        <section className="hcard hobs" onClick={() => setView('observe')} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setView('observe')}>
           <p className="hcard-label">5일 관찰</p>
           <p className="hcard-num serif">{obsDay > 5 ? '끝' : `${Math.max(1, obsDay)}일차`}</p>
           <div className="hsteps" aria-hidden="true">

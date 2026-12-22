@@ -5579,3 +5579,39 @@ select.input {
 :root[data-sticker='none'] .tape::before {
   display: none;
 }
+
+/* 폰: 오늘 카드 한 줄로, 스티커 버튼은 그림만 */
+@media (max-width: 860px) {
+  .hcard-today .hcard-go {
+    grid-column: 1;
+  }
+  .hcard-today .hcard-thumb {
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+}
+.st-pick summary span {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .st-pick summary span {
+    display: none;
+  }
+  .st-pick summary {
+    padding: 6px;
+  }
+}
+@media (max-width: 720px) {
+  .top-tools {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .st-menu {
+    right: auto;
+    left: 0;
+  }
+}
