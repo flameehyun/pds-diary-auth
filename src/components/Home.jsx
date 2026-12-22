@@ -85,7 +85,6 @@ export default function Home({ data, obs, photos, goDay, setView, act, plans = [
     prev = d;
   });
   const flame = streak >= 14 ? 'star' : streak >= 7 ? 'fire' : streak >= 3 ? 'spark' : 'seed';
-  const nextGoal = [3, 7, 14, 30, 100].find((n) => n > streak);
 
   // 이달 돌아보기
   const monthGoals = goalsOf('month', monthStart);
@@ -372,7 +371,6 @@ export default function Home({ data, obs, photos, goDay, setView, act, plans = [
             <path d="M12 12.5c.6 1.4 2 2 2 3.6a2 2 0 0 1-4 0c0-1 .8-1.6 2-3.6z" fill="#fff" opacity=".75" />
           </svg>
           <b>{streak}</b>일 연속
-          {nextGoal && <i>· {nextGoal}일까지 {nextGoal - streak}일</i>}
         </span>
         <p className="hmuted">
           {Number(today.slice(5, 7))}월 {Number(today.slice(8))}일 {dowOf(today)}요일 · 오늘도 한 줄 남겨 볼까요?
