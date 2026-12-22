@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { addDays, todayKST } from '../lib/date.js';
+import { tasksOnDay } from '../lib/dayTasks.js';
 
 // 알림: 브라우저 알림으로 아침 할 일 · 저녁 습관 · 밤 마무리를 알려 줍니다.
 // 푸시 서버가 없어서, 이 앱(탭)이 열려 있을 때만 울려요. 설정은 이 기기에만 저장돼요.
@@ -41,8 +42,8 @@ const supported = () => typeof window !== 'undefined' && 'Notification' in windo
 
 function message(slot, data, today) {
   if (slot === 'morning') {
-    const open = data.tasks.filter((t) => !t.is_done);
-    const todayN = open.filter((t) => t.due_date === today).length;
+    const open = tasksOnDay(data, today).filter((t) => !t.is_done);
+    const todayN = open.filter((t) => t.due_date >= today).length;
     const lateN = open.filter((t) => t.due_date < today).length;
     const dd = (data.ddays ?? []).filter((d) => d.target_date === today || d.target_date === addDays(today, 1));
     const parts = [`오늘 할 일 ${todayN}개`];

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as api from '../lib/api.js';
 import { addDays, todayKST } from '../lib/date.js';
+import { tasksOnDay } from '../lib/dayTasks.js';
 import { Sticker } from './Doodles.jsx';
 import { NotifySettings } from './Reminders.jsx';
 
@@ -208,7 +209,7 @@ function Ring({ pct, children, breathe }) {
 
 function FocusTimer({ data, act }) {
   const today = todayKST();
-  const tasks = (data.tasks ?? []).filter((t) => !t.is_done && t.due_date <= today);
+  const tasks = tasksOnDay(data, today).filter((t) => !t.is_done);
   const [mins, setMins] = useState(25);
   const [taskId, setTaskId] = useState(tasks[0]?.id ?? '');
   const startedAt = useRef(null);

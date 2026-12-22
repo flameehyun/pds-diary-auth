@@ -65,7 +65,7 @@ export default function PlanSection({ date, plan, plans, reviews, dayTasks, act,
       })}
       {shown.length === 0 && (
         <p className="muted">
-          이날 마감인 할 일이 없어요. 할 일은 계획 노트에서 세워요.
+          이날 할 일이 없어요. 할 일은 계획 노트에서 세워요.
         </p>
       )}
       {openBook && (

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { toKstDate, todayKST } from '../lib/date.js';
+import { toKstDate } from '../lib/date.js';
+import { tasksOnDay } from '../lib/dayTasks.js';
 import StudyBoard from './StudyBoard.jsx';
 import TimeTable from './TimeTable.jsx';
 import { prioRank } from './ui.jsx';
@@ -30,10 +31,7 @@ export default function DayPage({ mode = 'diary', photos = {}, refreshPhotos, pl
     return s;
   }, [data]);
 
-  const isToday = date === todayKST();
-  const dayTasks = data.tasks
-    // 오늘이면 마감이 뒤인 안 끝낸 일도 함께 보여 줍니다(마감일 표시).
-    .filter((t) => t.due_date === date || (isToday && (t.is_late || (!t.is_done && t.due_date > date))))
+  const dayTasks = tasksOnDay(data, date)
     // 안 끝낸 일 먼저 → 우선순위(긴급→낮음) → 마감일 → 번호
     .sort(
       (a, b) =>

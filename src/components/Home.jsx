@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import * as api from '../lib/api.js';
 import { fetchSeoulWeather } from '../lib/weather.js';
 import { addDays, daysBetween, dowOf, fmtMinutes, shortDate, toKstDate, todayKST } from '../lib/date.js';
+import { tasksOnDay } from '../lib/dayTasks.js';
 import { MOODS, conditionOf, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
 import ConditionGauge from './ConditionGauge.jsx';
@@ -30,7 +31,7 @@ export default function Home({ data, obs, photos, goDay, setView, act, plans = [
   const byDate = Object.fromEntries(data.dayEntries.map((e) => [e.entry_date, e]));
   const todayEntry = byDate[today];
 
-  const todayTasks = data.tasks.filter((t) => t.due_date === today);
+  const todayTasks = tasksOnDay(data, today);
   const doneToday = todayTasks.filter((t) => t.is_done).length;
   const late = data.tasks.filter((t) => !t.is_done && t.due_date < today).sort((a, b) => a.due_date.localeCompare(b.due_date));
 
