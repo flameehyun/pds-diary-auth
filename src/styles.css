@@ -6593,3 +6593,98 @@ select.input {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+
+/* 나의 패턴 */
+.hinsight {
+  gap: 12px;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--blob2) 40%, var(--glass-strong)), var(--glass) 55%, color-mix(in srgb, var(--blob3) 35%, var(--glass)));
+}
+.hinsight-title {
+  margin: 2px 0 0;
+  font-size: 22px;
+  color: var(--ink);
+}
+.hinsight-badge {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--main) 12%, transparent);
+  color: var(--main);
+  font-size: 12px;
+  font-weight: 700;
+}
+.hinsight-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hinsight-list li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 65%, transparent);
+  border: 1px solid var(--glass-line);
+}
+.hinsight-st {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--soft) 80%, transparent);
+}
+.hinsight-st .sticker {
+  position: static;
+}
+.hinsight-list b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.hinsight-list p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.hinsight-wait {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hinsight-prog {
+  display: grid;
+  grid-template-columns: 90px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.hinsight-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.hinsight-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--main);
+}
+.hinsight-prog b {
+  text-align: right;
+  font-weight: 600;
+}
+.hinsight-foot {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}

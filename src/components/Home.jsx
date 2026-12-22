@@ -10,6 +10,7 @@ import { DayClose, MyLinks } from './HomeExtras.jsx';
 import HomeBoard from './HomeBoard.jsx';
 import HabitCard from './HabitCard.jsx';
 import WeekReport from './WeekReport.jsx';
+import InsightCard from './InsightCard.jsx';
 import { MoodFace, Sprout, Squiggle, Sticker, WeatherIcon } from './Doodles.jsx';
 
 // 홈: 기록을 카드로 모아 보는 첫 화면. 카드를 누르면 해당 화면으로 갑니다.
@@ -105,6 +106,7 @@ export default function Home({ data, obs, photos, goDay, setView, act, plans = [
   // 카드 묶음: 보기(오늘·주·달·전체)마다 HomeBoard가 골라 배치합니다.
   const blocks = {
     report: <WeekReport data={data} />,
+    insight: <InsightCard data={data} />,
     habits: <HabitCard habits={data.habits} checks={data.habitChecks} act={act} />,
     today: (
         <section className="hcard hcard-today tape tape-a" onClick={() => goDay(today)} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && goDay(today)}>
