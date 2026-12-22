@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { STICKER_THEMES, Sticker, setStickerTheme } from './Doodles.jsx';
 
-// 꾸미기 창: 밝기 · 배색 · 스티커를 한곳에서 고릅니다. 고르면 바로 적용돼요.
+// 테마 설정 창: 밝기 · 배색 · 스티커를 한곳에서 고릅니다. 고르면 바로 적용돼요.
 const SAMPLE = ['star', 'heart', 'cloud'];
 const MOOD_HINT = '오늘 고른 기분에 맞춰 바뀌어요';
 
@@ -21,14 +21,14 @@ export default function DecoPanel({ theme, setThemeTo, swatches, current, pick, 
         className="deco-box"
         role="dialog"
         aria-modal="true"
-        aria-label="꾸미기"
+        aria-label="테마 설정"
         tabIndex={-1}
         ref={boxRef}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="deco-head">
           <p className="deco-title serif">
-            <Sticker kind="sparkle" size={22} /> 꾸미기
+            <Sticker kind="sparkle" size={22} /> 테마 설정
           </p>
           <button type="button" className="deco-x" onClick={onClose} aria-label="닫기">
             ×

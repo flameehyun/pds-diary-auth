@@ -326,10 +326,10 @@ function Diary({ user, view, setView }) {
                 로그아웃
               </button>
             </div>
-            <button type="button" className="deco-btn" onClick={() => setDecoOpen(true)} aria-haspopup="dialog" title="꾸미기: 밝기·배색·스티커">
+            <button type="button" className="deco-btn" onClick={() => setDecoOpen(true)} aria-haspopup="dialog" title="테마 설정: 밝기·배색·스티커">
               <span className="deco-sw" style={{ '--sw': (theme === 'night' ? NIGHTS.find(([id]) => id === night) : PALETTES.find(([id]) => id === palette))?.[2] }} />
               <Sticker kind="star" size={16} />
-              <span className="deco-label">꾸미기</span>
+              <span className="deco-label">테마 설정</span>
             </button>
             {decoOpen && (
               <DecoPanel
