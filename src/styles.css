@@ -7175,3 +7175,13 @@ body:has(.stk-drawer) .fab-wrap {
 .dp-group-goal {
   padding-left: 14px;
 }
+
+/* 분야 이름에만 배경색 */
+.dp-group-name {
+  padding: 3px 12px 3px 10px;
+  border-radius: 999px;
+  background: var(--pbg);
+}
+.dp-group-goal {
+  padding-left: 4px;
+}
