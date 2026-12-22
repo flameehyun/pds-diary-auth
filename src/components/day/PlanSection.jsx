@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import * as api from '../../lib/api.js';
 import { addDays, dayLabel, shortDate } from '../../lib/date.js';
 import { CheckButton, TaskComment, TaskForm, taskMeta, useCompletion } from '../TaskBits.jsx';
-import { PlanTag, PrioBadge, SectionHead } from '../ui.jsx';
+import { PrioBadge, SectionHead } from '../ui.jsx';
+import { planColor } from '../../lib/moods.js';
 
 // Plan 구역: 지난 회고의 다짐, 분야별로 거를 수 있는 오늘 할 일, 할 일 적기
 export default function PlanSection({ date, plan, plans, reviews, dayTasks, act, notify, openBook }) {
@@ -12,6 +13,13 @@ export default function PlanSection({ date, plan, plans, reviews, dayTasks, act,
 
   const pledge = reviews.find((r) => r.plan_id === plan.id && r.review_date < date);
   const shown = dayTasks;
+  // 분야별로 묶어서, 분야 이름과 그 분야의 목표(성공 기준)를 위에 보여 줍니다.
+  const groups = [];
+  for (const t of shown) {
+    let g = groups.find((x) => x.id === t.plan_id);
+    if (!g) groups.push((g = { id: t.plan_id, plan: plans.find((p) => p.id === t.plan_id), tasks: [] }));
+    g.tasks.push(t);
+  }
 
   return (
     <section className="sec">
@@ -25,7 +33,19 @@ export default function PlanSection({ date, plan, plans, reviews, dayTasks, act,
         </p>
       )}
 
-      {shown.map((t) =>
+      {groups.map((g) => {
+        const col = planColor(plans, g.id);
+        const done = g.tasks.filter((t) => t.is_done).length;
+        return (
+          <div key={g.id} className="dp-group" style={{ '--pc': col.c, '--pbg': col.bg }}>
+            <div className="dp-group-head">
+              <span className="dp-group-name">{g.plan?.title ?? '분야'}</span>
+              <span className="dp-group-count">
+                {done}/{g.tasks.length}
+              </span>
+              {g.plan?.success_criteria && <p className="dp-group-goal">목표 · {g.plan.success_criteria}</p>}
+            </div>
+      {g.tasks.map((t) =>
         editing === t.id ? (
           <TaskForm key={t.id} planId={plan.id} plans={plans} initial={t} act={act} onDone={() => setEditing(null)} />
         ) : (
@@ -40,6 +60,9 @@ export default function PlanSection({ date, plan, plans, reviews, dayTasks, act,
           />
         ),
       )}
+          </div>
+        );
+      })}
       {shown.length === 0 && (
         <p className="muted">
           이날 마감인 할 일이 없어요. 할 일은 계획 노트에서 세워요.
@@ -72,11 +95,10 @@ function TaskRow({ t, date, plans, act, onToggle, onEdit }) {
       <div className="grow">
         <p className={t.is_done ? 'task-title done' : 'task-title'}>
           <PrioBadge value={t.priority} />
-          <PlanTag plans={plans} id={t.plan_id} />
           {t.title}
         </p>
         <p className="small muted">
-          T-{t.no} · {taskMeta(t)}
+          {taskMeta(t)}
           {t.due_date < date && !t.is_done && (
             <strong className="warn"> · 밀린 일 (마감 {shortDate(t.due_date)})</strong>
           )}
@@ -107,7 +129,7 @@ function TaskRow({ t, date, plans, act, onToggle, onEdit }) {
         <button
           className="btn"
           disabled={t.is_done}
-          onClick={() => act(() => api.postponeTask(t.id, tomorrow), `T-${t.no}를 ${shortDate(tomorrow)}로 미뤘어요.`)}
+          onClick={() => act(() => api.postponeTask(t.id, tomorrow), `"${t.title}" 할 일을 ${shortDate(tomorrow)}로 미뤘어요.`)}
         >
           내일로 미루기
         </button>

@@ -37,11 +37,11 @@ export default function DoSection({ date, plans, dayExecs, openTasks, taskById, 
             <div key={e.id} className="tl-item">
               <span className="tl-dot" aria-hidden="true" />
               <p className="small muted">
-                {toKstTime(e.started_at)}–{toKstTime(e.ended_at)} · {e.actual_minutes}분 · E-{e.no}
+                {toKstTime(e.started_at)}–{toKstTime(e.ended_at)} · {e.actual_minutes}분
               </p>
               <p>
                 <PlanTag plans={plans} id={t.plan_id} />
-                T-{t.no} {t.title}
+                {t.title}
               </p>
               <p className={e.blocker ? 'small warn' : 'small muted'}>
                 {e.blocker ? `막힘 · ${e.blocker}` : '막힘 없음'}
@@ -66,7 +66,7 @@ export default function DoSection({ date, plans, dayExecs, openTasks, taskById, 
             renderItem={(t) => (
               <>
                 <span className="dot" style={{ background: planColor(plans, t.plan_id).c }} aria-hidden="true" />
-                T-{t.no} {t.title}
+                {t.title}
               </>
             )}
           />

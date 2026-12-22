@@ -7114,3 +7114,37 @@ body:has(.stk-drawer) .fab-wrap {
   --blob2: #d9eefc;
   --blob3: #dff3f1;
 }
+
+/* 오늘 페이지: 분야별 할 일 묶음 */
+.dp-group {
+  margin: 10px 0 14px;
+  padding: 12px 14px 4px;
+  border-left: 4px solid var(--pc);
+  border-radius: 6px 16px 16px 6px;
+  background: color-mix(in srgb, var(--pbg) 55%, transparent);
+}
+.dp-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 4px;
+}
+.dp-group-name {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--pc);
+}
+.dp-group-count {
+  font-size: 12px;
+  color: var(--muted);
+}
+.dp-group-goal {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.dp-group .task-row:last-child {
+  border-bottom: 0;
+}
