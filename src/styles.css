@@ -7327,3 +7327,8 @@ body:has(.stk-drawer) .fab-wrap {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.dp-due {
+  color: var(--main);
+  font-weight: 600;
+}

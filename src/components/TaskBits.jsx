@@ -38,7 +38,7 @@ export function TaskForm({ planId, plans, initial, defaultDue, act, onDone }) {
       : await act(
           () => api.createTask(pid, body),
           defaultDue && body.due_date !== defaultDue
-            ? `할 일을 적었어요. 마감일(${body.due_date.slice(5).replace('-', '.')})에 보이고, 그 전엔 '다가오는 할 일'에 있어요.`
+            ? `할 일을 적었어요. 마감 ${body.due_date.slice(5).replace('-', '.')}로 오늘 페이지에도 보여요.`
             : '할 일을 적었어요.',
         );
     if (ok !== undefined) onDone?.();

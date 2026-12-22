@@ -6,7 +6,7 @@ import { PrioBadge, SectionHead } from '../ui.jsx';
 import { planColor } from '../../lib/moods.js';
 
 // Plan 구역: 지난 회고의 다짐, 분야별로 거를 수 있는 오늘 할 일, 할 일 적기
-export default function PlanSection({ date, plan, plans, reviews, dayTasks, upcoming = [], act, notify, openBook }) {
+export default function PlanSection({ date, plan, plans, reviews, dayTasks, act, notify, openBook }) {
   const { toggle } = useCompletion(act, notify);
   const [editing, setEditing] = useState(null);
   useEffect(() => setEditing(null), [date]);
@@ -68,25 +68,6 @@ export default function PlanSection({ date, plan, plans, reviews, dayTasks, upco
           이날 마감인 할 일이 없어요. 할 일은 계획 노트에서 세워요.
         </p>
       )}
-      {upcoming.length > 0 && (
-        <div className="dp-up">
-          <p className="dp-up-k">다가오는 할 일 · 7일 안</p>
-          <ul>
-            {upcoming.map((t) => {
-              const col = planColor(plans, t.plan_id);
-              return (
-                <li key={t.id}>
-                  <span className="dp-up-d">{dayLabel(t.due_date)}</span>
-                  <span className="dp-up-p" style={{ color: col.c, background: col.bg }}>
-                    {plans.find((p) => p.id === t.plan_id)?.title}
-                  </span>
-                  <span className="dp-up-t">{t.title}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
       {openBook && (
         <button className="link" type="button" onClick={() => openBook('plan')}>
           계획 노트에서 할 일 세우기 →
@@ -118,6 +99,7 @@ function TaskRow({ t, date, plans, act, onToggle, onEdit }) {
         </p>
         <p className="small muted">
           {taskMeta(t)}
+          {t.due_date > date && <strong className="dp-due"> · {dayLabel(t.due_date)} 마감</strong>}
           {t.due_date < date && !t.is_done && (
             <strong className="warn"> · 밀린 일 (마감 {shortDate(t.due_date)})</strong>
           )}
