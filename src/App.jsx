@@ -295,11 +295,13 @@ function Diary({ user, view, setView }) {
       <header className="topbar">
         <div className="topbar-in">
           <div className="brand-box">
+            <button type="button" className="brand-home" onClick={() => setView('home')} title="홈으로">
             <DiaryLogo />
             <div>
               <p className="eyebrow">PLAN · DO · SEE</p>
-              <p className="brand">{view === 'book' && plan ? plan.title : '나의 계획 일지'}</p>
+              <p className="brand">나의 계획 일지</p>
             </div>
+            </button>
             <span className="date-stamp">
               {todayKST().replaceAll('-', '. ')} {dowOf(todayKST())}
             </span>
