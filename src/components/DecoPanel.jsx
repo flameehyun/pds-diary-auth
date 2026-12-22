@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { STICKER_THEMES, Sticker, setStickerTheme } from './Doodles.jsx';
 
 // 테마 설정 창: 밝기 · 배색 · 스티커를 한곳에서 고릅니다. 고르면 바로 적용돼요.
-const SAMPLE = ['star', 'heart', 'cloud'];
+const SAMPLE = ['heart', 'cloud', 'leaf'];
 const MOOD_HINT = '오늘 고른 기분에 맞춰 바뀌어요';
 
 export default function DecoPanel({ theme, setThemeTo, swatches, current, pick, sticker, onClose }) {
@@ -93,9 +93,9 @@ export default function DecoPanel({ theme, setThemeTo, swatches, current, pick, 
                   <span className="deco-none">없음</span>
                 ) : id === 'mood' ? (
                   <>
-                    <Sticker kind="star" size={20} set="shine" />
+                    <Sticker kind="star" size={20} set="spring" />
                     <Sticker kind="cloud" size={20} set="sky" />
-                    <Sticker kind="heart" size={20} set="soft" />
+                    <Sticker kind="star" size={20} set="cafe" />
                   </>
                 ) : (
                   SAMPLE.map((k) => <Sticker key={k} kind={k} size={20} set={id} />)
@@ -105,7 +105,7 @@ export default function DecoPanel({ theme, setThemeTo, swatches, current, pick, 
             </button>
           ))}
         </div>
-        {sticker === 'mood' && <p className="deco-hint">{MOOD_HINT}. 상쾌 반짝 · 차분 구름 · 집중 별 · 지침 하트</p>}
+        {sticker === 'mood' && <p className="deco-hint">{MOOD_HINT}. 상쾌 봄날 · 차분 구름 · 집중 우주 · 지침 카페</p>}
       </div>
     </div>,
     document.body,
