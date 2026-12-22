@@ -39,13 +39,6 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
   const weekTotal = week.reduce((s, d) => s + minutesOn[d], 0);
   const weekMax = Math.max(60, ...week.map((d) => minutesOn[d]));
 
-  // 최근 기록: 글이나 사진이 있는 날 8개
-  const recentDates = [...new Set([...data.dayEntries.filter(hasWriting).map((e) => e.entry_date), ...Object.keys(photos)])]
-    .filter((d) => d <= today)
-    .sort()
-    .reverse()
-    .slice(0, 8);
-
   // 최근 14일 기분
   const twoWeeks = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
 
@@ -279,48 +272,6 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
 
       <MyLinks />
 
-      <section className="hcard hcard-wide tape tape-c">
-        <Sticker kind="flower" size={34} className="corner-st" />
-        <div className="split">
-          <p className="hcard-label">최근 기록</p>
-          <button className="link small" type="button" onClick={() => setView('journal')}>
-            일기장 전체 →
-          </button>
-        </div>
-        {recentDates.length ? (
-          <div className="hline">
-            <span className="hline-string" aria-hidden="true" />
-            <div className="hline-row">
-              {recentDates.map((d, i) => {
-                const e = byDate[d];
-                const m = e?.mood ? moodOf(e.mood) : null;
-                return (
-                  <button
-                    key={d}
-                    type="button"
-                    className="hpola"
-                    style={{ '--tilt': `${[-2.5, 1.8, -1.2, 2.4, -1.8, 1.2, -2.2, 1.6][i % 8]}deg` }}
-                    onClick={() => goDay(d)}
-                    title={`${shortDate(d)} 기록 열기`}
-                  >
-                    <span className="hpola-pin" aria-hidden="true" />
-                    <Thumb date={d} entry={e} photo={photos[d]} className="hpola-img" />
-                    <span className="hpola-cap">
-                      <span className="hpola-date">
-                        {shortDate(d)} {dowOf(d)}
-                        {m && <span className="hpola-mood">· {m.name}</span>}
-                      </span>
-                      <span className="hpola-text">{e?.one_line?.trim() || e?.diary?.trim() || '사진만 남긴 날'}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : (
-          <p className="hmuted">아직 남긴 기록이 없어요. 오늘 페이지에서 일기를 써 보세요.</p>
-        )}
-      </section>
     </div>
   );
 }
