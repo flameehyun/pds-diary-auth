@@ -476,6 +476,7 @@ function Diary({ user, view, setView }) {
         {view === 'home' && (
           <Home
             act={act}
+            plans={plans}
             data={data}
             obs={obsState.obs}
             photos={photos}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import * as api from '../lib/api.js';
 import { fetchSeoulWeather } from '../lib/weather.js';
 import { addDays, daysBetween, dowOf, fmtMinutes, shortDate, toKstDate, todayKST } from '../lib/date.js';
-import { conditionOf, moodOf, weatherOf } from '../lib/moods.js';
+import { MOODS, conditionOf, moodOf, weatherOf } from '../lib/moods.js';
 import Thumb from './Thumb.jsx';
 import ConditionGauge from './ConditionGauge.jsx';
 import GoalCard from './GoalCard.jsx';
@@ -13,7 +13,7 @@ import { MoodFace, Sprout, Squiggle, Sticker, WeatherIcon } from './Doodles.jsx'
 const dLabel = (n) => (n > 0 ? `D-${n}` : n === 0 ? 'D-DAY' : `D+${-n}`);
 const hasWriting = (e) => e && (e.one_line?.trim() || e.diary?.trim() || e.music?.trim() || e.good?.trim());
 
-export default function Home({ data, obs, photos, goDay, setView, act }) {
+export default function Home({ data, obs, photos, goDay, setView, act, plans = [] }) {
   const today = todayKST();
   const [wx, setWx] = useState(null); // null 불러오는 중, false 실패
   useEffect(() => {
@@ -72,6 +72,33 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
   let streak = 0;
   for (let d = activeDays.has(today) ? today : addDays(today, -1); activeDays.has(d); d = addDays(d, -1)) streak += 1;
   const doneMonth = data.completions.filter((c) => !c.canceled_at && toKstDate(c.completed_at).startsWith(month)).length;
+  // 가장 길게 이어간 기록
+  let best = 0;
+  let run = 0;
+  let prev = null;
+  [...activeDays].sort().forEach((d) => {
+    run = prev && addDays(prev, 1) === d ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  });
+  const flame = streak >= 14 ? 'star' : streak >= 7 ? 'fire' : streak >= 3 ? 'spark' : 'seed';
+  const nextGoal = [3, 7, 14, 30, 100].find((n) => n > streak);
+
+  // 이달 돌아보기
+  const monthGoals = goalsOf('month', monthStart);
+  const monthGoalDone = monthGoals.filter((g) => g.done).length;
+  const monthMinutes = data.executions.filter((e) => toKstDate(e.started_at).startsWith(month)).reduce((s, e) => s + e.actual_minutes, 0);
+  const monthEntries = data.dayEntries.filter((e) => e.entry_date.startsWith(month) && e.entry_date <= today);
+  const moodCount = MOODS.map((m) => ({ ...m, n: monthEntries.filter((e) => e.mood === m.id).length }));
+  const moodTotal = moodCount.reduce((s, m) => s + m.n, 0);
+  const taskPlan = Object.fromEntries(data.tasks.map((t) => [t.id, t.plan_id]));
+  const perPlan = {};
+  data.completions
+    .filter((c) => !c.canceled_at && toKstDate(c.completed_at).startsWith(month) && taskPlan[c.task_id])
+    .forEach((c) => (perPlan[taskPlan[c.task_id]] = (perPlan[taskPlan[c.task_id]] ?? 0) + 1));
+  const topPlanId = Object.keys(perPlan).sort((a, b) => perPlan[b] - perPlan[a])[0];
+  const topPlan = topPlanId ? plans.find((p) => String(p.id) === topPlanId) : null;
+  const bestLine = [...monthEntries].sort((a, b) => b.entry_date.localeCompare(a.entry_date)).find((e) => e.mood === 'clear' && e.one_line?.trim());
 
   return (
     <div className="home">
@@ -81,6 +108,14 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
           <Sticker kind={hour >= 18 || hour < 5 ? 'moon' : 'sparkle'} size={30} className="hello-st" />
         </p>
         <Squiggle width={150} className="hello-sq" />
+        <span className={`hflame hflame-${flame}`} title={`가장 길게 이어간 기록 ${best}일`}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z" fill="currentColor" />
+            <path d="M12 12.5c.6 1.4 2 2 2 3.6a2 2 0 0 1-4 0c0-1 .8-1.6 2-3.6z" fill="#fff" opacity=".75" />
+          </svg>
+          <b>{streak}</b>일 연속
+          {nextGoal && <i>· {nextGoal}일까지 {nextGoal - streak}일</i>}
+        </span>
         <p className="hmuted">
           {Number(today.slice(5, 7))}월 {Number(today.slice(8))}일 {dowOf(today)}요일 · 오늘도 한 줄 남겨 볼까요?
         </p>
@@ -271,6 +306,59 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
       )}
 
       <MyLinks />
+
+      <section className="hcard hcard-wide hretro tape tape-c">
+        <Sticker kind="flower" size={34} className="corner-st" />
+        <p className="hcard-label">{Number(month.slice(5))}월 돌아보기</p>
+        <div className="hretro-grid">
+          <div className="hretro-stat">
+            <span>이 달 목표</span>
+            <b className="serif">{monthGoals.length ? `${Math.round((monthGoalDone / monthGoals.length) * 100)}%` : '–'}</b>
+            <i>{monthGoals.length ? `${monthGoalDone}/${monthGoals.length}개 달성` : '목표를 적어 보세요'}</i>
+          </div>
+          <div className="hretro-stat">
+            <span>공부한 시간</span>
+            <b className="serif">{fmtMinutes(monthMinutes)}</b>
+            <i>{doneMonth}개 끝냄</i>
+          </div>
+          <div className="hretro-stat">
+            <span>제일 열심히 한 분야</span>
+            <b className="serif ellipsis">{topPlan ? topPlan.title : '–'}</b>
+            <i>{topPlan ? `${perPlan[topPlanId]}개 끝냄` : '아직 끝낸 일이 없어요'}</i>
+          </div>
+          <div className="hretro-stat">
+            <span>최장 연속 기록</span>
+            <b className="serif">{best}일</b>
+            <i>지금 {streak}일째</i>
+          </div>
+        </div>
+        <div className="hretro-mood">
+          <span className="hretro-k">기분</span>
+          {moodTotal ? (
+            <>
+              <div className="hretro-bar">
+                {moodCount.filter((m) => m.n).map((m) => (
+                  <span key={m.id} style={{ flex: m.n, background: m.glow }} title={`${m.name} ${m.n}일`} />
+                ))}
+              </div>
+              <div className="hretro-legend">
+                {moodCount.filter((m) => m.n).map((m) => (
+                  <span key={m.id}>
+                    <MoodFace id={m.id} size={18} /> {m.name} {m.n}
+                  </span>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="hmuted small">기분을 남기면 이 달의 기분이 모여요.</p>
+          )}
+        </div>
+        {bestLine && (
+          <p className="hretro-quote serif">
+            “{bestLine.one_line.trim()}” <span className="hmuted small">— {shortDate(bestLine.entry_date)} 상쾌한 날</span>
+          </p>
+        )}
+      </section>
 
     </div>
   );
