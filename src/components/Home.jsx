@@ -288,19 +288,34 @@ export default function Home({ data, obs, photos, goDay, setView, act }) {
           </button>
         </div>
         {recentDates.length ? (
-          <div className="hrecords">
-            {recentDates.map((d) => {
-              const e = byDate[d];
-              return (
-                <button key={d} type="button" className="hrecord" onClick={() => goDay(d)}>
-                  <Thumb date={d} entry={e} photo={photos[d]} />
-                  <span className="hrecord-date">
-                    {shortDate(d)} {dowOf(d)}
-                  </span>
-                  <span className="hrecord-text">{e?.one_line?.trim() || e?.diary?.trim() || '사진만 남긴 날'}</span>
-                </button>
-              );
-            })}
+          <div className="hline">
+            <span className="hline-string" aria-hidden="true" />
+            <div className="hline-row">
+              {recentDates.map((d, i) => {
+                const e = byDate[d];
+                const m = e?.mood ? moodOf(e.mood) : null;
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    className="hpola"
+                    style={{ '--tilt': `${[-2.5, 1.8, -1.2, 2.4, -1.8, 1.2, -2.2, 1.6][i % 8]}deg` }}
+                    onClick={() => goDay(d)}
+                    title={`${shortDate(d)} 기록 열기`}
+                  >
+                    <span className="hpola-pin" aria-hidden="true" />
+                    <Thumb date={d} entry={e} photo={photos[d]} className="hpola-img" />
+                    <span className="hpola-cap">
+                      <span className="hpola-date">
+                        {shortDate(d)} {dowOf(d)}
+                        {m && <span className="hpola-mood">· {m.name}</span>}
+                      </span>
+                      <span className="hpola-text">{e?.one_line?.trim() || e?.diary?.trim() || '사진만 남긴 날'}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ) : (
           <p className="hmuted">아직 남긴 기록이 없어요. 오늘 페이지에서 일기를 써 보세요.</p>
