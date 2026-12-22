@@ -24,23 +24,30 @@ export default function StickerLayer({ date, entry, notify }) {
   const drag = useRef(null);
   const timer = useRef(null);
   const dbOk = useRef(fromDb !== null);
+  const dirty = useRef(false);
+  if (fromDb !== null) dbOk.current = true;
+  const dbJson = JSON.stringify(fromDb);
 
+  // 기록을 늦게 불러오거나 다른 기기에서 바뀌면 맞춥니다(저장 대기 중일 땐 내 화면 우선).
   useEffect(() => {
+    if (dirty.current || drag.current) return;
     setItems(fromDb?.length ? fromDb : readLocal(date));
-    setSel(-1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date]);
+  }, [date, dbJson]);
 
   const persist = (next) => {
     window.clearTimeout(timer.current);
+    dirty.current = true;
     timer.current = window.setTimeout(async () => {
       localStorage.setItem(localKey(date), JSON.stringify(next));
-      if (!dbOk.current && entry && !('stickers' in entry)) return; // 칸이 아직 없음 → 이 기기에만
+      if (!dbOk.current && entry && !('stickers' in entry)) return void (dirty.current = false); // 칸이 아직 없음 → 이 기기에만
       try {
         await api.upsertDayEntry({ entry_date: date, stickers: next });
         dbOk.current = true;
       } catch (e) {
         if (!/stickers/.test(e.message)) notify?.(`스티커를 저장하지 못했어요: ${e.message}`);
+      } finally {
+        dirty.current = false;
       }
     }, 600);
   };
