@@ -350,6 +350,7 @@ export const saveObservation = (o) =>
       metric: o.metric,
       rule_before: o.rule_before.trim(),
       start_date: o.start_date,
+      created_at: new Date().toISOString(), // 다시 저장하면 정한 시각도 그때로
     }),
   );
 export const addRuleChange = (r) =>

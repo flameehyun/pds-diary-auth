@@ -347,7 +347,11 @@ function RowWithChange({ r, m, change }) {
 }
 
 function RuleChangeForm({ obs, act, daysBeforeChange }) {
-  const [f, setF] = useState({ rule_before: obs.rule_before, rule_after: '', reason: '' });
+  const [f, setF] = useState({
+    rule_before: obs.rule_before,
+    rule_after: '아침에 가장 중요한 할 일 1개를 정하고, 그것부터 끝낸 뒤 나머지를 한다.',
+    reason: '1~2일차에 중요한 일이 뒤로 밀렸다. 중요한 1개를 먼저 끝내면 하루에 끝낸 할 일 수가 달라지는지 보려고 바꾼다.',
+  });
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const ready = daysBeforeChange === 2;
   return (
