@@ -6089,7 +6089,7 @@ select.input {
   font-size: 13px;
   color: var(--ink-2);
 }
-.hhabit-nav > button:not(.link) {
+.hhabit-nav > button:not(.link):not(.chip) {
   width: 26px;
   height: 26px;
   border: 1px solid var(--line);
@@ -6584,4 +6584,12 @@ select.input {
 /* 빈칸은 뒤 카드가 채우게 */
 .home {
   grid-auto-flow: row dense;
+}
+.hhabit-nav .chip {
+  white-space: nowrap;
+  flex: none;
+}
+.hhabit-nav {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
