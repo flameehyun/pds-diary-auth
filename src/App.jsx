@@ -16,7 +16,8 @@ import Observe from './components/Observe.jsx';
 import Journal from './components/Journal.jsx';
 import FloatTools from './components/FloatTools.jsx';
 import Home from './components/Home.jsx';
-import { STICKER_THEMES, Sticker, setStickerMood, setStickerTheme, useStickerTheme } from './components/Doodles.jsx';
+import { Sticker, setStickerMood, useStickerTheme } from './components/Doodles.jsx';
+import DecoPanel from './components/DecoPanel.jsx';
 
 const EMPTY = {
   tasks: [],
@@ -161,6 +162,7 @@ function Diary({ user, view, setView }) {
       localStorage.setItem(THEME_KEY, next);
       return next;
     });
+  const [decoOpen, setDecoOpen] = useState(false);
   const [date, setDate] = useState(todayKST());
   const [showExport, setShowExport] = useState(false);
   const [addingPlan, setAddingPlan] = useState(false);
@@ -324,56 +326,22 @@ function Diary({ user, view, setView }) {
                 로그아웃
               </button>
             </div>
-            <div className="palette" role="radiogroup" aria-label={theme === 'night' ? '어두운 화면 배색 고르기' : '배색 고르기'}>
-              {(theme === 'night' ? NIGHTS : PALETTES).map(([id, name, c]) => {
-                const on = theme === 'night' ? night === id : palette === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={name}
-                    title={name}
-                    style={{ '--sw': c }}
-                    onClick={() => (theme === 'night' ? pickNight(id) : pickPalette(id))}
-                  />
-                );
-              })}
-            </div>
-            <details className="st-pick">
-              <summary title="스티커 테마">
-                <Sticker kind="flower" size={18} />
-                <span>{STICKER_THEMES.find(([id]) => id === stickerTheme)?.[1] ?? '스티커'}</span>
-              </summary>
-              <div className="st-menu" role="radiogroup" aria-label="스티커 테마 고르기">
-                {STICKER_THEMES.map(([id, name]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={stickerTheme === id}
-                    onClick={(e) => {
-                      setStickerTheme(id);
-                      e.currentTarget.closest('details').open = false;
-                    }}
-                  >
-                    {name}
-                    {id === 'mood' && <i>오늘 기분에 맞춰요</i>}
-                  </button>
-                ))}
-              </div>
-            </details>
-            <div className="theme-switch" role="group" aria-label="화면 밝기">
-              {[
-                ['day', 'Light'],
-                ['night', 'Dark'],
-              ].map(([k, label]) => (
-                <button key={k} aria-pressed={theme === k} onClick={() => theme !== k && toggleTheme()}>
-                  {label}
-                </button>
-              ))}
-            </div>
+            <button type="button" className="deco-btn" onClick={() => setDecoOpen(true)} aria-haspopup="dialog" title="꾸미기: 밝기·배색·스티커">
+              <span className="deco-sw" style={{ '--sw': (theme === 'night' ? NIGHTS.find(([id]) => id === night) : PALETTES.find(([id]) => id === palette))?.[2] }} />
+              <Sticker kind="star" size={16} />
+              <span className="deco-label">꾸미기</span>
+            </button>
+            {decoOpen && (
+              <DecoPanel
+                theme={theme}
+                setThemeTo={(k) => theme !== k && toggleTheme()}
+                swatches={theme === 'night' ? NIGHTS : PALETTES}
+                current={theme === 'night' ? night : palette}
+                pick={(id) => (theme === 'night' ? pickNight(id) : pickPalette(id))}
+                sticker={stickerTheme}
+                onClose={() => setDecoOpen(false)}
+              />
+            )}
           </div>
           <div className="top-right">
             {plan && (

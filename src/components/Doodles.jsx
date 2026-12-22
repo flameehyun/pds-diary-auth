@@ -215,8 +215,9 @@ function useStickerSet() {
   );
 }
 
-export function Sticker({ kind: base = 'star', size = 30, className = '', style }) {
-  const set = useStickerSet();
+export function Sticker({ kind: base = 'star', size = 30, className = '', style, set: forced }) {
+  const live = useStickerSet();
+  const set = forced ?? live;
   if (set === 'none') return null;
   const kind = SETS[set]?.[base] ?? base;
   return (
