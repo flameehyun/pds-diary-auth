@@ -5841,7 +5841,7 @@ select.input {
 }
 .deco-sws {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
 }
 .deco-swb {
@@ -7098,4 +7098,19 @@ body:has(.stk-drawer) .fab-wrap {
 }
 .stk-layer {
   overflow: hidden;
+}
+
+/* 밝은 배색: 하늘(연하늘색) */
+:root[data-palette='sky']:not([data-theme='night']) {
+  --main: #3d7fb3;
+  --tint: #e2f0fa;
+  --bg: #eef6fc;
+  --bar: #eef6fc;
+  --soft: #e6f1f9;
+  --line: #d4e6f3;
+  --card: #fbfdff;
+  --logo-cover: #3d7fb3;
+  --blob1: #c9e6fb;
+  --blob2: #d9eefc;
+  --blob3: #dff3f1;
 }
