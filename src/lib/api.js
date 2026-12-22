@@ -484,3 +484,6 @@ export async function generateRuleTasks(rules, today) {
   }
   return n;
 }
+
+// 분야 삭제 (supabase/016_delete_plan.sql). 딸린 기록까지 지워지고 되돌릴 수 없어요.
+export const deletePlan = (id) => run(supabase.rpc('delete_plan', { p_plan_id: id }));

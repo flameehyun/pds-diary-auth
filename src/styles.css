@@ -7185,3 +7185,86 @@ body:has(.stk-drawer) .fab-wrap {
 .dp-group-goal {
   padding-left: 4px;
 }
+
+/* 분야 설정 창 */
+.ps-box {
+  width: min(460px, calc(100% - 24px));
+}
+.ps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.ps-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+}
+.ps-row.off {
+  opacity: 0.75;
+}
+.ps-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 12px 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-name i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.ps-n {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ps-acts {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.ps-acts .chip {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.ps-acts .ps-del:not(:disabled) {
+  color: #c25a6a;
+}
+.ps-add {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 10px;
+  border: 1.5px dashed var(--line);
+  border-radius: 14px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ps-add:hover {
+  border-color: var(--main);
+  color: var(--main);
+}
+.ps-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}

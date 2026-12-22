@@ -18,6 +18,7 @@ import FloatTools from './components/FloatTools.jsx';
 import Home from './components/Home.jsx';
 import { Sticker, setStickerMood, useStickerTheme } from './components/Doodles.jsx';
 import DecoPanel from './components/DecoPanel.jsx';
+import PlanSettings from './components/PlanSettings.jsx';
 import SearchPanel from './components/SearchPanel.jsx';
 import { useReminders } from './components/Reminders.jsx';
 
@@ -191,6 +192,7 @@ function Diary({ user, view, setView }) {
   const [date, setDate] = useState(todayKST());
   const [showExport, setShowExport] = useState(false);
   const [addingPlan, setAddingPlan] = useState(false);
+  const [planSet, setPlanSet] = useState(false);
   const [bookFocus, setBookFocus] = useState(null);
   const planIdRef = useRef(planId);
   planIdRef.current = planId;
@@ -305,7 +307,6 @@ function Diary({ user, view, setView }) {
 
   // 보관한 분야는 탭에서 숨기고, 보관함에서 다시 꺼낼 수 있습니다.
   const activePlans = plans.filter((p) => !p.archived_at);
-  const archivedPlans = plans.filter((p) => p.archived_at);
   const plan = activePlans.find((p) => p.id === planId) ?? activePlans[0] ?? null;
   const choosePlan = (id) => {
     localStorage.setItem(PLAN_KEY, id);
@@ -473,36 +474,19 @@ function Diary({ user, view, setView }) {
                 </button>
               );
             })}
-            <button className="plan-tab add" aria-expanded={addingPlan} onClick={() => setAddingPlan((a) => !a)}>
-              + 분야 추가
+            <button className="plan-tab add" aria-haspopup="dialog" onClick={() => setPlanSet(true)}>
+              분야 설정
             </button>
-            <button
-              className="plan-tab add"
-              onClick={() =>
-                window.confirm(`"${plan.title}" 분야를 보관할까요? 기록은 그대로 남고 탭에서만 숨겨져요.`) &&
-                act(() => api.setPlanArchived(plan.id, true), '분야를 보관했어요. 보관함에서 다시 꺼낼 수 있어요.')
-              }
-            >
-              이 분야 보관
-            </button>
-            {archivedPlans.length > 0 && (
-              <select
-                className="plan-tab add"
-                aria-label="보관함에서 꺼내기"
-                value=""
-                onChange={(e) =>
-                  e.target.value && act(() => api.setPlanArchived(e.target.value, false), '분야를 다시 꺼냈어요.')
-                }
-              >
-                <option value="">보관함 ({archivedPlans.length})</option>
-                {archivedPlans.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title} 꺼내기
-                  </option>
-                ))}
-              </select>
-            )}
           </nav>
+        )}
+        {planSet && (
+          <PlanSettings
+            plans={plans}
+            tasks={data.tasks}
+            act={act}
+            onAdd={() => (setPlanSet(false), setAddingPlan(true))}
+            onClose={() => setPlanSet(false)}
+          />
         )}
         {plan && addingPlan && (
           <CreatePlan
