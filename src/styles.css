@@ -7377,3 +7377,52 @@ body:has(.stk-drawer) .fab-wrap {
   opacity: 0.6;
   text-decoration: line-through;
 }
+
+/* 관찰 표: 규칙 변경 줄을 항목별로 */
+.obs-table th {
+  white-space: nowrap;
+}
+.obs-table tbody td:nth-child(2) {
+  white-space: nowrap;
+}
+.obs-table .obs-change td {
+  padding: 14px 18px;
+  white-space: normal;
+}
+.obs-ch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.obs-ch-head span {
+  font-size: 12.5px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.obs-ch {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  line-height: 1.6;
+}
+.obs-ch dt {
+  font-size: 12.5px;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+.obs-ch dd {
+  margin: 0;
+  font-weight: 400;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.obs-ch dd.on {
+  font-weight: 700;
+}
+.obs-ch dd span {
+  display: block;
+}

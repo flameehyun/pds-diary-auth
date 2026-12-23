@@ -322,8 +322,25 @@ function ChangeRow({ change }) {
   return (
     <tr className="obs-change">
       <td colSpan={5}>
-        ▼ 여기서 계획 규칙 변경 · {toKstDate(change.changed_at)} {toKstTime(change.changed_at)} — “{change.rule_before}”
-        → “{change.rule_after}” · 이유: {change.reason}
+        <p className="obs-ch-head">
+          ▼ 여기서 계획 규칙 변경
+          <span>
+            {toKstDate(change.changed_at)} {toKstTime(change.changed_at)}
+          </span>
+        </p>
+        <dl className="obs-ch">
+          <dt>바꾸기 전</dt>
+          <dd>{change.rule_before}</dd>
+          <dt>바꾼 뒤</dt>
+          <dd className="on">{change.rule_after}</dd>
+          <dt>이유</dt>
+          <dd>
+            {/* 한 문장씩 줄을 바꿔 보여 줍니다(저장된 글은 그대로). */}
+            {change.reason.split(/(?<=[다요][.!?])\s+|\n+/).map((x, i) => (
+              <span key={i}>{x}</span>
+            ))}
+          </dd>
+        </dl>
       </td>
     </tr>
   );
