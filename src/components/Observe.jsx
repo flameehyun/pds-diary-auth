@@ -318,6 +318,11 @@ function ObserveBoard({ data, obs, m, changes, act, today }) {
   );
 }
 
+const reasonLines = (text) => {
+  const lines = text.trim().split(/(?<=[다요][.!?])\s+|\n+/);
+  return lines.length > 2 ? [...lines.slice(0, -2), lines.slice(-2).join(' ')] : lines;
+};
+
 function ChangeRow({ change }) {
   return (
     <tr className="obs-change">
@@ -335,8 +340,8 @@ function ChangeRow({ change }) {
           <dd className="on">{change.rule_after}</dd>
           <dt>이유</dt>
           <dd>
-            {/* 한 문장씩 줄을 바꿔 보여 줍니다(저장된 글은 그대로). */}
-            {change.reason.split(/(?<=[다요][.!?])\s+|\n+/).map((x, i) => (
+            {/* 한 문장씩 줄을 바꾸되 마지막 문장은 앞줄에 붙입니다(저장된 글은 그대로). */}
+            {reasonLines(change.reason).map((x, i) => (
               <span key={i}>{x}</span>
             ))}
           </dd>
