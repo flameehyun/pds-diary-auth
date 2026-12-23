@@ -145,7 +145,7 @@ function Diary({ user, view, setView }) {
   const [plans, setPlans] = useState([]);
   const [planId, setPlanId] = useState(() => localStorage.getItem(PLAN_KEY) ?? '');
   const [data, setData] = useState(EMPTY);
-  const [obsState, setObs] = useState({ obs: null, changes: [] });
+  const [obsState, setObs] = useState({ obs: undefined, changes: [] });
   const [photos, setPhotos] = useState({});
   const refreshPhotos = useCallback(() => api.fetchPhotos().then(setPhotos), []);
   const [version, setVersion] = useState(0);

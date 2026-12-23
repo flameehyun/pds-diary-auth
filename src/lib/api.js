@@ -361,7 +361,8 @@ const soft = async (query, empty) => {
   if (error) return empty;
   return data;
 };
-export const fetchObservation = () => soft(supabase.from('observations').select('*').maybeSingle(), null);
+// null = 아직 시작 전, undefined = 불러오지 못함(시작 화면을 띄우면 기존 설정을 덮어쓸 수 있어 구분합니다).
+export const fetchObservation = () => soft(supabase.from('observations').select('*').maybeSingle(), undefined);
 export const fetchRuleChanges = () =>
   soft(supabase.from('rule_changes').select('*').order('changed_at', { ascending: true }), []);
 // 처음이면 새로 만들고, 규칙을 바꾸기 전이면 같은 줄을 고쳐 씁니다(계정당 1줄).

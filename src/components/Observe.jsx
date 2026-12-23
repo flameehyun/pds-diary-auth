@@ -94,7 +94,16 @@ export function dailyValues(metric, data) {
 export default function Observe({ data, obs, changes, act }) {
   const today = todayKST();
   const [redo, setRedo] = useState(false);
-  if (!obs || redo) return <ObserveSetup act={act} initial={obs} onDone={() => setRedo(false)} />;
+  // 못 불러왔거나 이미 규칙을 바꾼 뒤라면 시작 화면을 띄우지 않습니다(기존 관찰을 덮어쓰지 않게).
+  if (!obs && (obs === undefined || changes.length)) {
+    return (
+      <section className="card obs">
+        <h2 className="h3">관찰 기록을 불러오지 못했어요</h2>
+        <p className="small muted">기록은 그대로 있어요. 잠시 뒤 새로고침해 주세요.</p>
+      </section>
+    );
+  }
+  if (!obs || (redo && !changes.length)) return <ObserveSetup act={act} initial={obs} onDone={() => setRedo(false)} />;
   const m = METRICS[obs.metric];
   return (
     <>
