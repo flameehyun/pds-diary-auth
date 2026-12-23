@@ -137,9 +137,9 @@ export default function TopTask({ date, entry, plan, plans, dayTasks, tasks, com
       <div className="top1-row">
         <CheckButton task={task} onToggle={onToggle} />
         <p className={task.is_done ? 'top1-title done' : 'top1-title'}>{task.title}</p>
-        {isToday && !task.is_done && (
+        {isToday && (
           <button className="link" type="button" onClick={() => setEditing(true)}>
-            바꾸기
+            {task.is_done ? '다시 정하기' : '바꾸기'}
           </button>
         )}
       </div>
