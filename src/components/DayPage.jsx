@@ -66,7 +66,7 @@ export default function DayPage({ mode = 'diary', photos = {}, refreshPhotos, pl
           plan={plan}
           plans={plans}
           reviews={data.reviews}
-          dayTasks={dayTasks}
+          dayTasks={dayTasks} tasks={data.tasks} completions={data.completions} entry={entry}
           act={act}
           notify={notify}
           openBook={openBook}

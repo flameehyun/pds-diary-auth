@@ -25,6 +25,7 @@ Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니�
 | `supabase/014_habits_repeat.sql` | 습관 트래커(habits · habit_checks), 반복 할 일 규칙(task_rules, tasks.rule_id)과 "내 것만" 정책 |
 | `supabase/015_day_stickers.sql` | 오늘 페이지에 붙인 스티커(day_entries.stickers, 하루 40개까지) |
 | `supabase/016_delete_plan.sql` | 분야 삭제 함수 delete_plan (내 분야와 딸린 기록만 지움) |
+| `supabase/017_top_task.sql` | 날짜마다 가장 중요한 할 일 1개와 정한 시각(day_entries.top_task_id, top_set_at) |
 | `src/components/day/DiarySection.jsx` | 오늘의 일기: 회고 틀 + 자유 일기(자동 저장) + 내가 직접 적는 오늘의 추천곡 |
 | `src/components/Journal.jsx` | 일기장: 지난 일기 모아 읽기·검색, 최근 5주 기분 달력, 요일별·기분별 평균 실행 시간 |
 | `public/manifest.webmanifest`, `public/sw.js` | 폰 홈 화면에 설치(PWA). 화면 껍데기만 저장하고 내 기록·로그인 정보는 저장하지 않음 |
@@ -71,7 +72,7 @@ Supabase(PostgreSQL)에 저장하며, 새로고침해도 기록이 유지됩니�
 1. **Supabase 프로젝트 만들기**: supabase.com에서 새 프로젝트를 만들어요(지역은 Northeast Asia (Seoul) 추천).
 2. **DB 만들기**: 대시보드 → SQL Editor에서 `supabase/schema.sql` → `002`~`006` 순서로 Run.
 3. **로그인 설정**: Authentication → Sign In / Providers → Email에서 Confirm email을 끄고, 최소 비밀번호 길이를 8로.
-4. **내 계정 가입 후 인증 SQL**: 앱에서 가입한 뒤(계정 하나만 있을 때) `007` → `008` → `009` → `010` → `011` → `012` → `013` → `014` → `015` → `016` 순서로 Run.
+4. **내 계정 가입 후 인증 SQL**: 앱에서 가입한 뒤(계정 하나만 있을 때) `007` → `008` → `009` → `010` → `011` → `012` → `013` → `014` → `015` → `016` → `017` 순서로 Run.
 5. **키 넣기**: `.env.example`을 `.env.local`로 복사하고, Project Settings → API의 URL과 **anon(publishable) 키**를 넣어요.
    **service_role(secret) 키는 어디에도 넣지 않아요.**
 6. **실행**

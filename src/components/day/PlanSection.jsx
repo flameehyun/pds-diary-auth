@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import * as api from '../../lib/api.js';
 import { addDays, dayLabel, shortDate } from '../../lib/date.js';
 import { CheckButton, TaskComment, TaskForm, taskMeta, useCompletion } from '../TaskBits.jsx';
+import TopTask from './TopTask.jsx';
 import { PrioBadge, SectionHead } from '../ui.jsx';
 import { planColor } from '../../lib/moods.js';
 
 // Plan 구역: 지난 회고의 다짐, 분야별로 거를 수 있는 오늘 할 일, 할 일 적기
-export default function PlanSection({ date, plan, plans, reviews, dayTasks, act, notify, openBook }) {
+export default function PlanSection({ date, plan, plans, reviews, dayTasks, tasks, completions, entry, act, notify, openBook }) {
   const { toggle } = useCompletion(act, notify);
   const [editing, setEditing] = useState(null);
   useEffect(() => setEditing(null), [date]);
@@ -24,6 +25,18 @@ export default function PlanSection({ date, plan, plans, reviews, dayTasks, act,
   return (
     <section className="sec dp-plan">
       <SectionHead mark="Plan" title="오늘 할 일" />
+      <TopTask
+        key={date}
+        date={date}
+        entry={entry}
+        plan={plan}
+        plans={plans}
+        dayTasks={dayTasks}
+        tasks={tasks}
+        completions={completions}
+        act={act}
+        onToggle={toggle}
+      />
       {pledge && (
         <p className="pledge">
           지난 회고의 다짐 · {pledge.improvement}{' '}

@@ -179,6 +179,25 @@ export const createTask = (planId, t) =>
     }),
   );
 
+// 할 일을 만들고 그 id를 돌려줍니다(가장 중요한 1개를 새로 적을 때).
+export const createTaskId = async (planId, t) =>
+  (
+    await run(
+      supabase
+        .from('tasks')
+        .insert({
+          plan_id: planId,
+          title: t.title.trim(),
+          due_date: t.due_date,
+          priority: t.priority,
+          tags: t.tags,
+          estimated_minutes: Number(t.estimated_minutes),
+        })
+        .select('id')
+        .single(),
+    )
+  ).id;
+
 export const updateTask = (id, t) =>
   run(
     supabase

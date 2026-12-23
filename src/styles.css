@@ -7332,3 +7332,48 @@ body:has(.stk-drawer) .fab-wrap {
   color: var(--main);
   font-weight: 600;
 }
+
+/* 오늘 가장 중요한 1개 */
+.top1 {
+  margin: 10px 0 16px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--main);
+  border-radius: 16px;
+  background: var(--tint);
+}
+.top1-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--main);
+}
+.top1-hint {
+  margin: 2px 0 0;
+}
+.top1-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.top1-row .input {
+  flex: 1 1 180px;
+  min-width: 0;
+  width: auto;
+}
+.top1-row .top1-plan {
+  flex: 0 1 140px;
+}
+.top1-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.top1-title.done {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
